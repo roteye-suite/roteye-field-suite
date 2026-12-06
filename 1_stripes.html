@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="author" content="Sergey Olegovich Mostovshchikov (@Roteye)">
+<meta name="generator" content="ROTEYE FIELD SUITE v2.4 | Protocol Roticlouds (ROTEYE_ORIGIN)">
+<title>ROTEYE Test 1 v8.2: Плоская лента, Царапка и Визор (@Roteye)</title>
+<style>
+/*
+ * ROTEYE FIELD SUITE — Test 1: Flat Vector Stripes, Scratch & Visor
+ * Copyright (c) 2026 Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович)
+ * Project & Protocol: @Roteye / Roticlouds (ROTEYE_ORIGIN)
+ * Architecture & Co-Design: Sergey O. Mostovshchikov (@Roteye) & AI Co-Architect
+ * License: MIT
+ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #050505; color: #fff; font-family: system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#hud { position: fixed; top: 12px; left: 12px; z-index: 40; width: 236px; background: rgba(12, 18, 32, 0.94); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); }
+#hud.min { width: auto; }
+#hud.min #hudBody { display: none; }
+#dragBar { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.12); padding: 5px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: move; }
+.trow { display: flex; gap: 4px; }
+.tbtn { background: rgba(255,255,255,0.18); border: none; color: #fff; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+#hudBody { display: flex; flex-direction: column; gap: 5px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; }
+.btn { border: none; border-radius: 5px; padding: 6px 4px; font-size: 10.5px; font-weight: 600; color: #fff; cursor: pointer; text-align: center; background: #334155; }
+.btn:active { opacity: 0.8; }
+.b-main { background: #0284c7; }
+.b-cut { background: #dc2626; }
+.b-pos { background: #d97706; }
+.b-sub { background: #475569; }
+.b-vis { background: #0d9488; }
+.b-ok { background: #16a34a; }
+.b-sav { background: #2563eb; }
+.b-anc { background: #7c3aed; }
+.sbox { background: rgba(255,255,255,0.06); border-radius: 5px; padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
+.slbl { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; font-weight: 600; }
+input[type=range] { width: 100%; height: 14px; accent-color: #38bdf8; cursor: pointer; }
+.crow { display: flex; gap: 3px; align-items: center; }
+.cpick { width: 26px; height: 25px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; background: #1e293b; padding: 1px; cursor: pointer; }
+#toast { position: fixed; bottom: 14px; right: 14px; z-index: 50; background: rgba(15,23,42,0.95); border: 1px solid #38bdf8; color: #fff; padding: 7px 12px; border-radius: 7px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<input type="file" id="tplFile" accept=".json" style="display:none">
+<div id="toast"></div>
+<div id="hud">
+  <div id="dragBar">
+    <span>✥ ROTEYE T1 v8.2</span>
+    <div class="trow">
+      <button type="button" class="tbtn" id="btnUndo" title="Откат (4 шага)">↩</button>
+      <button type="button" class="tbtn" id="btnAxis" title="Вертикаль / Горизонт">⇅</button>
+      <button type="button" class="tbtn" id="btnMin">—</button>
+    </div>
+  </div>
+  <div id="hudBody">
+    <button type="button" class="btn b-main" id="btnMode">1. Дуга (Изгиб)</button>
+    <div class="g2">
+      <button type="button" class="btn b-sub" id="btnSub1">Радиус: Дуга</button>
+      <button type="button" class="btn b-sub" id="btnSub2">Форма: Ровно</button>
+    </div>
+    <div class="sbox">
+      <div class="slbl"><span>Толщина ленты</span><span id="lblW">18 px</span></div>
+      <input type="range" id="rngW" min="2" max="110" step="1" value="18">
+    </div>
+    <div class="sbox">
+      <div class="slbl"><span>Раздвижка на экран</span><span id="lblGap">38 %</span></div>
+      <input type="range" id="rngGap" min="0" max="100" step="1" value="38">
+    </div>
+    <div class="g2">
+      <div class="crow">
+        <button type="button" class="btn b-sub" style="flex:1" id="btnBg">Фон: Чёрн.</button>
+        <input type="color" class="cpick" id="bgPick" value="#050505" title="Свой цвет фона">
+      </div>
+      <div class="crow">
+        <button type="button" class="btn b-sub" style="flex:1" id="btnTime">Свет: Авто</button>
+        <input type="color" class="cpick" id="stPick" value="#FF0000" title="Цвет выбранной ленты">
+      </div>
+    </div>
+    <div class="g2">
+      <button type="button" class="btn b-sub" id="btnCenter">Прицел: Выкл</button>
+      <button type="button" class="btn b-anc" id="btnAnchor">🎯 Якорь: Скрыт</button>
+    </div>
+    <button type="button" class="btn b-vis" id="btnVisor">👁 В Визор + 0</button>
+    <div class="g3">
+      <button type="button" class="btn b-sub" id="btnTplSave">💾 Шаблон</button>
+      <button type="button" class="btn b-sub" id="btnTplLoad">📂 Загр.</button>
+      <button type="button" class="btn b-sub" id="btnAI">📋 ИИ-Гид</button>
+    </div>
+    <div class="g2">
+      <button type="button" class="btn b-ok" id="btnReset">✅ Всё ровно</button>
+      <button type="button" class="btn b-sav" id="btnSave">📷 PNG</button>
+    </div>
+  </div>
+</div>
+<script>
+var ROTEYE_ORIGIN = {
+  suite: "ROTEYE FIELD SUITE v2.4",
+  module: "Test 1 v8.2: Flat Vector Stripes, Scratch & Visor",
+  author: "Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович)",
+  handle: "@Roteye",
+  protocol: "Roticlouds",
+  license: "MIT",
+  rules: [
+    "1 замер = 1 укус (фиксация в Визор и обнуление поля)",
+    "Цвет на цвет без сглаживания (imageSmoothingEnabled = false)",
+    "Свободный прицел: фиксация на личном якорном разломе, центральная метка опциональна",
+    "Наблюдение -> Память -> Фиксация для больших дистанций"
+  ]
+};
+
+var c = document.getElementById('c');
+var ctx = c.getContext('2d');
+var W = 0, H = 0, cx = 0, cy = 0, SEGS = 120;
+var initPal = new Array('#FF0000', '#0033FF', '#FFEE00', '#00DD00');
+var cyclePal = new Array('#FF0000', '#0033FF', '#FFEE00', '#00DD00', '#FFFFFF', '#FF6600', '#D946EF', '#06B6D4');
+var bgs = new Array(
+  { n: 'Фон: Чёрн.', v: '#050505' },
+  { n: 'Фон: Серый', v: '#64748b' },
+  { n: 'Фон: Белый', v: '#f8fafc' }
+);
+var radii = new Array(
+  { n: 'Радиус: Дуга', px: 135 },
+  { n: 'Радиус: Средн.', px: 75 },
+  { n: 'Радиус: Месяц', px: 34 }
+);
+var shapes = new Array(
+  { n: 'Форма: Ровно', m: 0 },
+  { n: 'Форма: Выпир.', m: 1 },
+  { n: 'Форма: Сужен.', m: -1 }
+);
+var times = new Array('Авто', 'Утро', 'День', 'Сумерки', 'Ночь');
+
+var bgI = 0, rdI = 0, shI = 0, tmI = 0;
+var stripeW = 18;
+var spreadPct = 38;
+var bgCol = '#050505';
+var axis = 'v';
+var mode = 0;
+var cutMode = 0;
+var tipMode = 0;
+var layerMode = 1;
+var showCenter = false;
+var stripeColors = new Array('#FF0000','#0033FF','#FFEE00','#00DD00','#FF0000','#0033FF','#FFEE00','#00DD00');
+
+var list = new Array();
+var visorLayers = new Array();
+var anchorLayer = null;
+var showAnchor = false;
+var hist = new Array();
+var selIdx = 0;
+var zTop = 20;
+
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+function isLight(hex) {
+  var h = hex.replace('#', '');
+  var r = parseInt(h.substring(0, 2), 16);
+  var g = parseInt(h.substring(2, 4), 16);
+  var b = parseInt(h.substring(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 145;
+}
+
+function getLightTag() {
+  if (tmI > 0) return times[tmI];
+  var h = new Date().getHours();
+  if (h >= 5 && h < 11) return 'Утро';
+  if (h >= 11 && h < 17) return 'День';
+  if (h >= 17 && h < 22) return 'Сумерки';
+  return 'Ночь';
+}
+
+function pushHist() {
+  hist.push(JSON.stringify(list));
+  if (hist.length > 4) hist.shift();
+}
+
+function getBasePos(side, idx) {
+  var span = (axis === 'v') ? W : H;
+  var halfSpan = span * 0.5;
+  var margin = 6 + stripeW * 0.5;
+  var maxOuter = Math.max(margin + stripeW * 3.5, halfSpan - margin);
+  var minStep = stripeW + 2;
+  var maxStep = Math.max(minStep, maxOuter / 4.2);
+  var step = minStep + (maxStep - minStep) * (spreadPct / 100);
+  var mid = (axis === 'v') ? cx : cy;
+  return mid + side * (step * (idx + 0.7));
+}
+
+function buildStripes(keepColors) {
+  W = c.width = window.innerWidth;
+  H = c.height = window.innerHeight;
+  cx = W / 2;
+  cy = H / 2;
+  list = new Array();
+  var sides = new Array(-1, 1);
+  var n = 0;
+  for (var s = 0; s < 2; s++) {
+    for (var i = 0; i < 4; i++) {
+      var col = keepColors ? stripeColors[n] : initPal[i];
+      stripeColors[n] = col;
+      var base = getBasePos(sides[s], i);
+      var pts = new Array();
+      var len = (axis === 'v') ? H : W;
+      var start = len * 0.05;
+      var end = len * 0.95;
+      for (var k = 0; k <= SEGS; k++) {
+        var t = start + (end - start) * (k / SEGS);
+        pts.push({ u: t, v: base, w: 1.0, brk: false, z: n + 1 });
+      }
+      list.push({ id: n, col: col, side: sides[s], idx: i, base: base, shift: 0, pts: pts });
+      n++;
+    }
+  }
+  document.getElementById('stPick').value = list[selIdx].col;
+}
+
+function updateLayoutOnly() {
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    var newBase = getBasePos(s.side, s.idx);
+    var dv = newBase - s.base;
+    s.base = newBase;
+    for (var k = 0; k < s.pts.length; k++) {
+      s.pts[k].v += dv;
+    }
+  }
+}
+
+function loadDefaultTemplate() {
+  try {
+    var raw = localStorage.getItem('ROTEYE_T1_TPL');
+    if (!raw) return false;
+    var tpl = JSON.parse(raw);
+    if (tpl.bgCol) { bgCol = tpl.bgCol; document.getElementById('bgPick').value = bgCol; }
+    if (typeof tpl.stripeW === 'number') stripeW = tpl.stripeW;
+    if (typeof tpl.spreadPct === 'number') spreadPct = tpl.spreadPct;
+    if (tpl.axis) axis = tpl.axis;
+    if (Array.isArray(tpl.colors) && tpl.colors.length === 8) stripeColors = tpl.colors.slice();
+    if (tpl.anchor) anchorLayer = tpl.anchor;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function drawStripeData(targetCtx, dataList, alphaVal, isAnchor) {
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = false;
+  targetCtx.globalAlpha = alphaVal;
+  var quads = new Array();
+
+  for (var i = 0; i < dataList.length; i++) {
+    var s = dataList[i];
+    var pts = s.pts;
+    for (var k = 0; k < pts.length - 1; k++) {
+      var p1 = pts[k];
+      var p2 = pts[k + 1];
+      if (p1.brk || p2.brk) continue;
+      var hw1 = (stripeW * 0.5) * p1.w;
+      var hw2 = (stripeW * 0.5) * p2.w;
+      var zVal = Math.max(p1.z, p2.z);
+      quads.push({ col: s.col, z: zVal, p1: p1, p2: p2, hw1: hw1, hw2: hw2 });
+    }
+  }
+
+  quads.sort(function(a, b) { return a.z - b.z; });
+
+  for (var q = 0; q < quads.length; q++) {
+    var item = quads[q];
+    var a1 = item.p1;
+    var a2 = item.p2;
+    targetCtx.fillStyle = item.col;
+    targetCtx.beginPath();
+    if (axis === 'v') {
+      targetCtx.moveTo(a1.v - item.hw1, a1.u - 0.6);
+      targetCtx.lineTo(a1.v + item.hw1, a1.u - 0.6);
+      targetCtx.lineTo(a2.v + item.hw2, a2.u + 0.6);
+      targetCtx.lineTo(a2.v - item.hw2, a2.u + 0.6);
+    } else {
+      targetCtx.moveTo(a1.u - 0.6, a1.v - item.hw1);
+      targetCtx.lineTo(a1.u - 0.6, a1.v + item.hw1);
+      targetCtx.lineTo(a2.u + 0.6, a2.v + item.hw2);
+      targetCtx.lineTo(a2.u + 0.6, a2.v - item.hw2);
+    }
+    targetCtx.closePath();
+    targetCtx.fill();
+  }
+
+  if (isAnchor) {
+    targetCtx.strokeStyle = '#FFFFFF';
+    targetCtx.lineWidth = 2;
+    targetCtx.setLineDash(new Array(5, 5));
+    for (var m = 0; m < dataList.length; m++) {
+      var st = dataList[m];
+      for (var j = 1; j < st.pts.length - 1; j++) {
+        if (st.pts[j].brk && !st.pts[j - 1].brk) {
+          var bp = st.pts[j - 1];
+          var bx = (axis === 'v') ? bp.v : bp.u;
+          var by = (axis === 'v') ? bp.u : bp.v;
+          targetCtx.beginPath();
+          targetCtx.arc(bx, by, stripeW * 0.9 + 10, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+      }
+    }
+  }
+  targetCtx.restore();
+}
+
+function draw() {
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = bgCol;
+  ctx.fillRect(0, 0, W, H);
+
+  for (var v = 0; v < visorLayers.length; v++) {
+    drawStripeData(ctx, visorLayers[v], 0.24, false);
+  }
+
+  if (showAnchor && anchorLayer) {
+    drawStripeData(ctx, anchorLayer, 0.35, true);
+  }
+
+  drawStripeData(ctx, list, 1.0, false);
+
+  if (showCenter) {
+    var mCol = isLight(bgCol) ? '#0f172a' : '#FFFFFF';
+    ctx.save();
+    ctx.fillStyle = mCol;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FF0000';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+var actStripe = null;
+var actSegRange = null;
+var isDown = false;
+var lastU = 0;
+var lastV = 0;
+
+function getUV(e) {
+  return (axis === 'v') ? { u: e.clientY, v: e.clientX } : { u: e.clientX, v: e.clientY };
+}
+
+function hitTest(u, v) {
+  var maxDist = Math.max(24, stripeW * 0.95);
+  var best = null;
+  var bestZ = -1;
+  var bestIdx = -1;
+
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    for (var k = 0; k < s.pts.length; k++) {
+      var p = s.pts[k];
+      if (p.brk) continue;
+      var d = Math.hypot(p.u - u, p.v - v);
+      if (d < maxDist && (p.z >= bestZ || d < maxDist * 0.6)) {
+        maxDist = d;
+        best = s;
+        bestZ = p.z;
+        bestIdx = k;
+      }
+    }
+  }
+  return best ? { stripe: best, idx: bestIdx } : null;
+}
+
+function getContinuousRange(stripe, idx) {
+  var start = idx;
+  var end = idx;
+  while (start > 0 && !stripe.pts[start - 1].brk) start--;
+  while (end < stripe.pts.length - 1 && !stripe.pts[end + 1].brk) end++;
+  return { start: start, end: end };
+}
+
+function applyCut(u, v, multi) {
+  var vHit = Math.max(20, stripeW * 0.85);
+  var uRad = 7;
+  var changed = false;
+
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    var hitStripe = false;
+    for (var k = 0; k < s.pts.length; k++) {
+      var p = s.pts[k];
+      if (Math.abs(p.v - v) < vHit && Math.abs(p.u - u) < uRad) {
+        p.brk = true;
+        hitStripe = true;
+        changed = true;
+      }
+    }
+    if (hitStripe && !multi) break;
+  }
+  return changed;
+}
+
+c.oncontextmenu = function(e) { e.preventDefault(); };
+
+c.onpointerdown = function(e) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  isDown = true;
+  var uv = getUV(e);
+  lastU = uv.u;
+  lastV = uv.v;
+
+  var hit = hitTest(uv.u, uv.v);
+  if (hit) {
+    selIdx = hit.stripe.id;
+    document.getElementById('stPick').value = hit.stripe.col;
+  }
+
+  if (mode === 0) {
+    if (!hit) return;
+    pushHist();
+    actStripe = hit.stripe;
+    zTop++;
+    var rad = radii[rdI].px;
+    var sh = shapes[shI].m;
+    for (var k = 0; k < actStripe.pts.length; k++) {
+      var p = actStripe.pts[k];
+      var du = Math.abs(p.u - uv.u);
+      if (du < rad) {
+        p.z = zTop;
+        if (sh !== 0) {
+          var factor = 0.5 * (1 + Math.cos((du / rad) * Math.PI));
+          p.w = Math.max(0.18, Math.min(2.4, p.w + sh * 0.22 * factor));
+        }
+      }
+    }
+    draw();
+  } else if (mode === 1) {
+    if (cutMode === 0 || cutMode === 1) {
+      pushHist();
+      if (applyCut(uv.u, uv.v, cutMode === 1)) draw();
+    } else if (cutMode === 2 && hit) {
+      pushHist();
+      actStripe = hit.stripe;
+      actSegRange = getContinuousRange(actStripe, hit.idx);
+      zTop++;
+      for (var j = actSegRange.start; j <= actSegRange.end; j++) {
+        actStripe.pts[j].z = zTop;
+      }
+      draw();
+    }
+  } else if (mode === 2 && hit) {
+    pushHist();
+    actStripe = hit.stripe;
+    var radLayer = 75;
+    if (layerMode === 1) zTop++;
+    for (var m = 0; m < actStripe.pts.length; m++) {
+      var pt = actStripe.pts[m];
+      if (Math.abs(pt.u - uv.u) < radLayer) {
+        pt.z = (layerMode === 1) ? zTop : 0;
+      }
+    }
+    draw();
+  }
+};
+
+c.onpointermove = function(e) {
+  if (!isDown) return;
+  e.preventDefault();
+  var uv = getUV(e);
+  var dv = uv.v - lastV;
+  lastU = uv.u;
+  lastV = uv.v;
+
+  if (mode === 0 && actStripe) {
+    var rad = radii[rdI].px;
+    zTop++;
+    for (var k = 0; k < actStripe.pts.length; k++) {
+      var p = actStripe.pts[k];
+      var du = Math.abs(p.u - uv.u);
+      if (du < rad) {
+        var inf = 0.5 * (1 + Math.cos((du / rad) * Math.PI));
+        p.v += dv * inf;
+        p.z = zTop;
+      }
+    }
+    draw();
+  } else if (mode === 1) {
+    if (cutMode === 0 || cutMode === 1) {
+      if (applyCut(uv.u, uv.v, cutMode === 1)) draw();
+    } else if (cutMode === 2 && actStripe && actSegRange) {
+      var st = actSegRange.start;
+      var en = actSegRange.end;
+      var midIdx = Math.floor((st + en) * 0.5);
+      var moveTop = (Math.abs(st - midIdx) >= Math.abs(en - midIdx)) ? (uv.u <= actStripe.pts[midIdx].u) : true;
+      var span = Math.max(1, en - st);
+      for (var j = st; j <= en; j++) {
+        var t = (j - st) / span;
+        var weight = moveTop ? (1 - t) : t;
+        var pt = actStripe.pts[j];
+        pt.v += dv * Math.pow(weight, 1.35);
+        if (tipMode === 1 && weight > 0.65) {
+          var tipK = (weight - 0.65) / 0.35;
+          pt.w = Math.max(0.05, 1.0 - tipK * 0.92);
+        }
+      }
+      draw();
+    }
+  } else if (mode === 2 && actStripe) {
+    actStripe.shift += dv;
+    for (var m = 0; m < actStripe.pts.length; m++) {
+      actStripe.pts[m].v += dv;
+    }
+    draw();
+  }
+};
+
+window.onpointerup = function() {
+  isDown = false;
+  actStripe = null;
+  actSegRange = null;
+  draw();
+};
+function refreshSubButtons() {
+  var b1 = document.getElementById('btnSub1');
+  var b2 = document.getElementById('btnSub2');
+  if (mode === 0) {
+    b1.textContent = radii[rdI].n;
+    b2.textContent = shapes[shI].n;
+  } else if (mode === 1) {
+    var cNames = new Array('Рез: Нож (1)', 'Рез: Коготь', 'Край: Сдвиг');
+    var tNames = new Array('Остриё: Ровно', 'Остриё: Хвост');
+    b1.textContent = cNames[cutMode];
+    b2.textContent = tNames[tipMode];
+  } else {
+    b1.textContent = (layerMode === 1) ? 'Косынка: Над' : 'Косынка: Под';
+    b2.textContent = 'Смена цвета';
+  }
+}
+
+document.getElementById('btnMode').onclick = function() {
+  mode = (mode + 1) % 3;
+  var mList = new Array(
+    { t: '1. Дуга (Изгиб)', cls: 'btn b-main' },
+    { t: '2. Разрыв / Коготь', cls: 'btn b-cut' },
+    { t: '3. Позиция / Косынка', cls: 'btn b-pos' }
+  );
+  this.textContent = mList[mode].t;
+  this.className = mList[mode].cls;
+  refreshSubButtons();
+};
+
+document.getElementById('btnSub1').onclick = function() {
+  if (mode === 0) rdI = (rdI + 1) % radii.length;
+  else if (mode === 1) cutMode = (cutMode + 1) % 3;
+  else layerMode = (layerMode === 1) ? 0 : 1;
+  refreshSubButtons();
+};
+
+document.getElementById('btnSub2').onclick = function() {
+  if (mode === 0) shI = (shI + 1) % shapes.length;
+  else if (mode === 1) tipMode = (tipMode + 1) % 2;
+  else {
+    pushHist();
+    var ci = cyclePal.indexOf(list[selIdx].col);
+    list[selIdx].col = cyclePal[(ci + 1) % cyclePal.length];
+    stripeColors[selIdx] = list[selIdx].col;
+    document.getElementById('stPick').value = list[selIdx].col;
+    draw();
+  }
+  refreshSubButtons();
+};
+
+document.getElementById('rngW').oninput = function() {
+  stripeW = parseInt(this.value, 10);
+  document.getElementById('lblW').textContent = stripeW + ' px';
+  updateLayoutOnly();
+  draw();
+};
+
+document.getElementById('rngGap').oninput = function() {
+  spreadPct = parseInt(this.value, 10);
+  document.getElementById('lblGap').textContent = spreadPct + ' %';
+  updateLayoutOnly();
+  draw();
+};
+
+document.getElementById('btnBg').onclick = function() {
+  bgI = (bgI + 1) % bgs.length;
+  bgCol = bgs[bgI].v;
+  this.textContent = bgs[bgI].n;
+  document.getElementById('bgPick').value = bgCol;
+  draw();
+};
+
+document.getElementById('bgPick').oninput = function() {
+  bgCol = this.value;
+  document.getElementById('btnBg').textContent = 'Фон: Свой';
+  draw();
+};
+
+document.getElementById('stPick').oninput = function() {
+  pushHist();
+  list[selIdx].col = this.value;
+  stripeColors[selIdx] = this.value;
+  draw();
+};
+
+document.getElementById('btnTime').onclick = function() {
+  tmI = (tmI + 1) % times.length;
+  this.textContent = 'Свет: ' + times[tmI];
+};
+
+document.getElementById('btnCenter').onclick = function() {
+  showCenter = !showCenter;
+  this.textContent = showCenter ? 'Прицел: Точка' : 'Прицел: Выкл';
+  draw();
+};
+
+document.getElementById('btnAxis').onclick = function() {
+  axis = (axis === 'v') ? 'h' : 'v';
+  buildStripes(true);
+  draw();
+  toast(axis === 'v' ? 'Ось: Вертикаль' : 'Ось: Горизонт');
+};
+
+document.getElementById('btnUndo').onclick = function() {
+  if (!hist.length) { toast('Нет шагов для отката'); return; }
+  list = JSON.parse(hist.pop());
+  draw();
+  toast('Откат выполнен');
+};
+
+document.getElementById('btnAnchor').onclick = function() {
+  if (!anchorLayer) { toast('Сначала сохраните шаблон с якорным разрывом'); return; }
+  showAnchor = !showAnchor;
+  this.textContent = showAnchor ? '🎯 Якорь: Виден' : '🎯 Якорь: Скрыт';
+  draw();
+};
+
+document.getElementById('btnVisor').onclick = function() {
+  visorLayers.push(JSON.parse(JSON.stringify(list)));
+  hist = new Array();
+  buildStripes(true);
+  draw();
+  toast('Укус в Визоре (' + visorLayers.length + ') — поле обнулено');
+};
+
+document.getElementById('btnReset').onclick = function() {
+  pushHist();
+  buildStripes(true);
+  draw();
+  toast('Ленты выровнены');
+};
+
+document.getElementById('btnTplSave').onclick = function() {
+  var tpl = {
+    suite: ROTEYE_ORIGIN.suite,
+    bgCol: bgCol,
+    stripeW: stripeW,
+    spreadPct: spreadPct,
+    axis: axis,
+    colors: stripeColors.slice(),
+    anchor: JSON.parse(JSON.stringify(list))
+  };
+  anchorLayer = tpl.anchor;
+  try { localStorage.setItem('ROTEYE_T1_TPL', JSON.stringify(tpl)); } catch (e) {}
+  var a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(tpl));
+  a.download = 'ROTEYE_T1_TEMPLATE.json';
+  a.click();
+  toast('Персональный шаблон и якорь сохранены');
+};
+
+document.getElementById('btnTplLoad').onclick = function() {
+  document.getElementById('tplFile').click();
+};
+
+document.getElementById('tplFile').onchange = function(e) {
+  var f = e.target.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      localStorage.setItem('ROTEYE_T1_TPL', ev.target.result);
+      loadDefaultTemplate();
+      buildStripes(true);
+      document.getElementById('rngW').value = stripeW;
+      document.getElementById('lblW').textContent = stripeW + ' px';
+      document.getElementById('rngGap').value = spreadPct;
+      document.getElementById('lblGap').textContent = spreadPct + ' %';
+      draw();
+      toast('Шаблон загружен');
+    } catch (err) { toast('Ошибка файла шаблона'); }
+  };
+  r.readAsText(f);
+};
+
+document.getElementById('btnAI').onclick = function() {
+  var guide = 'ROTEYE FIELD SUITE v2.4 — Test 1 v8.2 (@Roteye / S.O. Mostovshchikov, MIT). ' +
+    'Правила: 1) Свободный прицел — на чистом экране найдите свой привычный якорный разрыв/излом на ленте и удерживайте его взглядом. ' +
+    '2) 1 замер = 1 укус: зафиксируйте одно искажение, нажмите "В Визор + 0" для переноса в слой памяти и обнуления лент. ' +
+    '3) Учитывайте время суток (Утро / День / Сумерки / Ночь).';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(guide).then(function() { toast('Паспорт для ИИ скопирован'); });
+  } else {
+    toast('Паспорт готов в ROTEYE_ORIGIN');
+  }
+};
+
+document.getElementById('btnSave').onclick = function() {
+  var out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  var octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = false;
+  octx.drawImage(c, 0, 0);
+  var tag = getLightTag();
+  var now = new Date();
+  var stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  octx.fillStyle = 'rgba(128,128,128,0.65)';
+  octx.font = '12px sans-serif';
+  octx.fillText('ROTEYE FIELD SUITE | @Roteye (S.O. Mostovshchikov) | ' + tag + ' | ' + stamp, 14, H - 14);
+  var link = document.createElement('a');
+  link.download = 'ROTEYE_T1_' + axis.toUpperCase() + '_' + tag + '_' + stamp + '.png';
+  link.href = out.toDataURL('image/png');
+  link.click();
+  toast('Снимок сохранён (' + tag + ')');
+};
+
+var hud = document.getElementById('hud');
+var dragBar = document.getElementById('dragBar');
+var dragOn = false, dx0 = 0, dy0 = 0;
+
+dragBar.onpointerdown = function(e) {
+  if (e.target.tagName === 'BUTTON') return;
+  dragOn = true;
+  var rect = hud.getBoundingClientRect();
+  dx0 = e.clientX - rect.left;
+  dy0 = e.clientY - rect.top;
+  dragBar.setPointerCapture(e.pointerId);
+};
+
+dragBar.onpointermove = function(e) {
+  if (!dragOn) return;
+  var nx = Math.max(4, Math.min(window.innerWidth - hud.offsetWidth - 4, e.clientX - dx0));
+  var ny = Math.max(4, Math.min(window.innerHeight - hud.offsetHeight - 4, e.clientY - dy0));
+  hud.style.left = nx + 'px';
+  hud.style.top = ny + 'px';
+};
+
+dragBar.onpointerup = function() { dragOn = false; };
+
+document.getElementById('btnMin').onclick = function() {
+  hud.classList.toggle('min');
+  this.textContent = hud.classList.contains('min') ? '+' : '—';
+};
+
+window.onresize = function() {
+  buildStripes(true);
+  draw();
+};
+
+loadDefaultTemplate();
+buildStripes(true);
+document.getElementById('rngW').value = stripeW;
+document.getElementById('lblW').textContent = stripeW + ' px';
+document.getElementById('rngGap').value = spreadPct;
+document.getElementById('lblGap').textContent = spreadPct + ' %';
+draw();
+</script>
+</body>
+</html>

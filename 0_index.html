@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Sergey Olegovich Mostovshchikov (@Roteye)">
+<meta name="generator" content="ROTEYE FIELD SUITE v2.4 | Protocol Roticlouds (ROTEYE_ORIGIN)">
+<title>ROTEYE FIELD SUITE — Open-Field Vision Telemetry (@Roteye)</title>
+<style>
+/*
+ * ROTEYE FIELD SUITE — Entry Portal & Field Protocol
+ * Copyright (c) 2026 Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович)
+ * Project & Protocol: @Roteye / Roticlouds (ROTEYE_ORIGIN)
+ * Architecture & Co-Design: Sergey O. Mostovshchikov (@Roteye) & AI Co-Architect
+ * License: MIT
+ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #050505; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; line-height: 1.55; padding: 24px 16px; }
+.wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; }
+.badge { display: inline-block; background: #0284c7; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.4px; margin-bottom: 8px; }
+h1 { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+h2 { font-size: 16px; font-weight: 700; color: #38bdf8; margin-bottom: 10px; }
+p { font-size: 14px; color: #cbd5e1; margin-bottom: 8px; }
+ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: #cbd5e1; }
+li strong { color: #fff; }
+.launch { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn-go { background: #16a34a; color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 8px; display: inline-block; }
+.btn-go:hover { background: #15803d; }
+.btn-ai { background: #334155; color: #fff; border: 1px solid #475569; font-weight: 600; font-size: 13.5px; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mod { background: #090d16; border: 1px solid #1e293b; border-radius: 9px; padding: 14px; }
+.st-live { color: #4ade80; font-size: 11px; font-weight: 700; }
+.st-dev { color: #94a3b8; font-size: 11px; font-weight: 700; }
+.foot { font-size: 12px; color: #64748b; text-align: center; padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <span class="badge">PUBLIC BETA v1.0 • MIT LICENSE • 100% OFFLINE</span>
+    <h1>ROTEYE FIELD SUITE</h1>
+    <p>Автономный инструмент субъективной телеметрии геометрии поля зрения по принципу «живого пластилина» (векторные ленты «цвет на цвет» и слой памяти «Визор»).</p>
+    <div class="launch">
+      <a href="1_stripes.html" class="btn-go">▶ Запустить Тест 1: Плоская лента</a>
+      <button type="button" class="btn-ai" id="copyGuide">📋 Скопировать паспорт для ИИ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Полевой протокол и памятка (v2.4)</h2>
+    <ul>
+      <li><strong>Свободный прицел:</strong> рабочий лист начинается чистым, без центральных крестов. На дистанции вытянутой руки (70–90 см) репером служит сама красная широкая полоса (~75 px); вдали или на 4 м прицелом выступает ваш привычный якорный разлом на ленте.</li>
+      <li><strong>Правило «1 замер = 1 укус»:</strong> зафиксируйте одно искажение (дугу, разрыв/коготь, вытягивание хвостика или косынку перекрытия), нажмите <strong>«👁 В Визор + 0»</strong> для переноса в слой памяти и обнулите ленты, чтобы соседние цвета не искажали друг друга.</li>
+      <li><strong>Наблюдение -> Память -> Фиксация:</strong> при замерах на больших дистанциях (4 м в комнате, 300–600 м у берега) сначала спокойно зафиксируйте ориентир взглядом, затем перенесите геометрию на экран по памяти.</li>
+      <li><strong>Учёт времени суток:</strong> разделяйте утренние, дневные и сумеречные замеры (автоматическая метка в имени файла PNG).</li>
+      <li><strong>Эталонный стенд обкатки:</strong> дисплей 4K UHD (3840 × 2160), масштаб 150%, HDR отключён, рендер строго «цвет на цвет» без сглаживания.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Архитектура комплекса (Реестр модулей)</h2>
+    <div class="grid">
+      <div class="mod">
+        <div class="st-live">● ACTIVE (BETA v1.0)</div>
+        <p><strong>1_stripes.html</strong><br>Плоские векторные ленты, дуга/полумесяц, разрыв, коготь, косынка перекрытий и слой памяти «Визор».</p>
+      </div>
+      <div class="mod">
+        <div class="st-dev">○ IN DEVELOPMENT</div>
+        <p><strong>2_fence.html</strong><br>Тест 2: Объёмный шаблон угла и гибкая нить излома поверх ориентиров.</p>
+      </div>
+      <div class="mod">
+        <div class="st-dev">○ IN DEVELOPMENT</div>
+        <p><strong>3_bridge.html</strong><br>Тест 3: Перспективные ступени, горизонт и сетка пространственных заломов.</p>
+      </div>
+      <div class="mod">
+        <div class="st-dev">○ IN DEVELOPMENT</div>
+        <p><strong>4_apple_sphere.html</strong><br>Проект №4 («3D-Яблоко»): сферическая проекция в градусах, сводка по времени суток и сверка с ОКТ.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Copyright © 2026 Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович) • @Roteye / Roticlouds (ROTEYE_ORIGIN) • MIT License
+  </div>
+</div>
+<script>
+document.getElementById('copyGuide').onclick = function() {
+  var txt = 'ROTEYE FIELD SUITE (Public Beta v1.0) — Author: Sergey Olegovich Mostovshchikov (@Roteye / Roticlouds), MIT License. ' +
+    'Помоги пользователю работать с Тестом 1 (1_stripes.html): 1) Режим "1 замер = 1 укус" с сохранением в слой Визор и обнулением лент. ' +
+    '2) Свободный прицел без центральной точки (опора на красную полосу 75 px вблизи или личный якорный разлом). ' +
+    '3) Раздельный анализ утренних, дневных и сумеречных снимков PNG.';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function() { alert('Паспорт и инструкция для ИИ скопированы в буфер обмена!'); });
+  }
+};
+</script>
+</body>
+</html>
