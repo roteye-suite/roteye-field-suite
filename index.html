@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Sergey Olegovich Mostovshchikov (@Roteye / Roticlouds) &amp; AI Co-Architect">
+<meta name="copyright" content="ROTEYE_ORIGIN_4408838_MIT">
+<title>ROTEYE FIELD SUITE v3.2 — Open-Field Spatial Calibration</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000000;
+    color: #e6e6e6;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    line-height: 1.5;
+    padding: 24px 16px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .hero {
+    border: 2px solid #ff0000;
+    padding: 20px;
+    margin-bottom: 18px;
+    background: #080808;
+  }
+  .badge {
+    display: inline-block;
+    background: #ff0000;
+    color: #000000;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 8px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 26px; color: #ffffff; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .sub { color: #a0a0a0; font-size: 14px; margin-bottom: 14px; }
+  .legal-box {
+    border-left: 3px solid #00ff00;
+    padding: 8px 12px;
+    background: #0d0d0d;
+    font-size: 13px;
+    color: #cccccc;
+    margin-bottom: 16px;
+  }
+  .launch-bar { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    background: #000000;
+    color: #ffffff;
+  }
+  .btn-red { border-color: #ff0000; color: #ff0000; }
+  .btn-red:hover { background: #ff0000; color: #000000; }
+  .btn-green { border-color: #00ff00; color: #00ff00; }
+  .btn-green:hover { background: #00ff00; color: #000000; }
+  .btn-cyan { border-color: #00ffff; color: #00ffff; }
+  .btn-cyan:hover { background: #00ffff; color: #000000; }
+
+  .card {
+    border: 1px solid #333333;
+    background: #080808;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  h2 {
+    font-size: 18px;
+    color: #ffffff;
+    border-bottom: 1px solid #262626;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 8px; font-size: 14px; color: #d4d4d4; }
+  li strong { color: #ffffff; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .mod {
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mod p { font-size: 13px; color: #cccccc; margin: 8px 0 12px 0; }
+  .st-live { color: #00ff00; font-size: 12px; font-weight: 700; }
+  .st-dev { color: #888888; font-size: 12px; font-weight: 700; }
+  .mod-link {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid #00ff00;
+    color: #00ff00;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mod-link:hover { background: #00ff00; color: #000000; }
+  .foot {
+    text-align: center;
+    font-size: 12px;
+    color: #777777;
+    padding-top: 8px;
+    border-top: 1px solid #222222;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">ROTEYE FIELD SUITE • RELEASE v3.2</div>
+    <h1>Open-Field Spatial Calibration &amp; Subjective Geometry</h1>
+    <div class="sub">Инженерно-графический комплекс пространственной калибровки обзора («Сел и помчался» • Без интернета и внешних библиотек)</div>
+    <div class="legal-box">
+      <strong>Правовой статус:</strong> Базовый метод: Свидетельство о депонировании <strong>№4408838</strong> от 01.12.2026 (ireg.pro) • Программный комплекс v3.2: Свидетельство о депонировании <strong>№4409027</strong> от 10.12.2026 (ireg.pro) • Автор идеи и метода: <strong>Мостовщиков Сергей Олегович (@Roteye / Roticlouds)</strong> • Авторы программного комплекса v3.2: <strong>Мостовщиков Сергей Олегович (@Roteye) &amp; AI Co-Architect</strong> • Лицензия: MIT (ROTEYE_ORIGIN_4408838_MIT).<br>
+      <em>Инструмент не является медицинским изделием. Съёмка у мостов, вокзалов, подземных переходов и режимных объектов запрещена — используйте только нейтральные ориентиры (оконные рамы, жилые фасады, горизонт).</em>
+    </div>
+    <div class="launch-bar">
+      <a class="btn btn-red" href="1_stripes.html">▶ ЗАПУСТИТЬ ТЕСТ 1: ЛЕНТЫ (v12.2)</a>
+      <a class="btn btn-green" href="4_apple_sphere.html">▶ ЗАПУСТИТЬ ПРОЕКТ №4: 3D-ЯБЛОКО (v2.0)</a>
+      <button class="btn btn-cyan" id="copyGuide" type="button">📋 ПАСПОРТ ДЛЯ ИИ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Полевой протокол и памятка (v3.2)</h2>
+    <ul>
+      <li><strong>«Крышка объектива» и туннельный репер:</strong> старт модулей идёт через спокойный шлюз запуска. В Тесте 1 удерживайте взгляд на чёрном туннельном просвете между двух широких красных полос, чтобы запереть ось взгляда и считывать искажения боковым полем.</li>
+      <li><strong>Метод «Живого сканера» и «1 замер = 1 укус»:</strong> зафиксируйте одно искажение на ленте, протяните группу ползунком «Сдвиг группы», перенесите в слой памяти «Визор» и обнулите ленты (или сверьте со «Слепком старта»).</li>
+      <li><strong>Гляди широко — живи (Open-Field):</strong> работайте в живом пространстве (комната 3–4 м с ТВ/Bluetooth-мышью, берег 300–600 м, горизонт) с естественной аккомодацией и привязкой к нейтральным ориентирам (оконные рамы, фасады, линия горизонта).</li>
+      <li><strong>Сферическая привязка и ОКТ:</strong> в Проекте №4 («3D-Яблоко») переносите контуры на 3D-сферу с точным азимутом (по часам) и углом от центра, сверяя 3 слоя (Лента, Даль, ОКТ 180° с сеткой 6×6 мм) и сохраняя карту в PNG/JSON.</li>
+      <li><strong>Эталонный стенд и чистота рендера:</strong> жёсткие имена файлов с датой и временем суток, абсолютный чёрный #000000 и чистые спектральные каналы («цвет на цвет» без сглаживания и полупрозрачности).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Архитектура комплекса (Реестр модулей v3.2)</h2>
+    <div class="grid">
+      <div class="mod">
+        <div>
+          <div class="st-live">● ACTIVE (v12.2)</div>
+          <p><strong>1_stripes.html</strong><br>Тест 1: 8-полосная матрица + центральный туннель, адаптивный захват кромок, «Сдвиг группы», «Слепок старта», Визор и PNG.</p>
+        </div>
+        <a class="mod-link" href="1_stripes.html">ОТКРЫТЬ МОДУЛЬ →</a>
+      </div>
+      <div class="mod">
+        <div>
+          <div class="st-live">● ACTIVE (v2.0)</div>
+          <p><strong>4_apple_sphere.html</strong><br>Проект №4 («3D-Яблоко»): сферическая проекция по азимуту и градусам, 3 слоя (Лента/Даль/ОКТ 180°), фото-подложка и JSON-карта.</p>
+        </div>
+        <a class="mod-link" href="4_apple_sphere.html">ОТКРЫТЬ МОДУЛЬ →</a>
+      </div>
+      <div class="mod">
+        <div>
+          <div class="st-dev">⏸ FROZEN / ADDON</div>
+          <p><strong>2_fence.html</strong><br>Тест 2: Объёмный шаблон угла и гибкая нить излома поверх ориентиров (заморожен до выхода аддонов).</p>
+        </div>
+      </div>
+      <div class="mod">
+        <div>
+          <div class="st-dev">⏸ FROZEN / ADDON</div>
+          <p><strong>3_bridge.html</strong><br>Тест 3: Перспективные ступени, горизонт и сетка пространственных заломов (заморожен до выхода аддонов).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Copyright © 2026 Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович) &amp; AI Co-Architect • @Roteye / Roticlouds (ROTEYE_ORIGIN_4408838_MIT) • Свидетельства ireg.pro: №4408838 (01.12.2026), №4409027 (10.12.2026) • MIT License
+  </div>
+</div>
+<script>
+document.getElementById('copyGuide').onclick = function() {
+  var txt = 'ROTEYE FIELD SUITE v3.2 (ROTEYE_ORIGIN_4408838_MIT) — Method Author: Sergey Olegovich Mostovshchikov (@Roteye / Roticlouds), Deposit Certificate #4408838 (01.12.2026, ireg.pro). Software Suite v3.2 Deposit Certificate #4409027 (10.12.2026, ireg.pro). Software Co-Authors: Sergey Olegovich Mostovshchikov (@Roteye) & AI Co-Architect, MIT License. ' +
+    'Инженерно-графический комплекс пространственной калибровки обзора (не является медицинским изделием). ' +
+    'Модули: 1_stripes.html (v12.2: 8 полос + центральный туннель, Сдвиг группы, Слепок старта, Визор, правило 1 замер = 1 укус) и 4_apple_sphere.html (v2.0: 3D-сфера в градусах и часах, 3 слоя Лента/Даль/ОКТ 180°, фото-подложка, экспорт/импорт JSON). ' +
+    'Помоги пользователю анализировать экспортированные PNG-снимки и JSON-карты с учётом времени суток и дистанции замера.';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function() {
+      alert('Паспорт ROTEYE FIELD SUITE v3.2 скопирован в буфер обмена!');
+    });
+  }
+};
+</script>
+</body>
+</html>
+

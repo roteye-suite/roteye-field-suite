@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="author" content="Mostovshchikov Sergey Olegovich (@Roteye) & AI Co-Architect">
+<meta name="rotesig" content="ROTEYE_ORIGIN_4408838_MIT">
+<title>ROTEYE M4 v2.0 — 3D-Яблоко и Дырявый шар</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+html, body { background: #000000; color: #FFFFFF; font-family: Arial, sans-serif; overflow: hidden; touch-action: none; }
+canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+#lensGate {
+  position: fixed; inset: 0; background: #000000; z-index: 500;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 24px; text-align: center;
+}
+#lensGateBox {
+  max-width: 440px; width: 100%; background: #0D0D0D; border: 2px solid #0066FF; padding: 24px;
+}
+#lensGateTitle { font-size: 20px; font-weight: bold; color: #FFD600; margin-bottom: 12px; }
+#lensGateText { font-size: 14px; color: #DDDDDD; line-height: 1.45; margin-bottom: 20px; }
+#btnStartGate {
+  background: #008833; color: #FFFFFF; border: 2px solid #FFFFFF;
+  padding: 12px 24px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%;
+}
+#panel {
+  position: fixed; top: 8px; left: 8px; width: 375px; max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px); overflow-y: auto;
+  background: #0D0D0D; border: 2px solid #0066FF; z-index: 100;
+}
+#dragHandle {
+  background: #0066FF; color: #FFFFFF; padding: 7px 10px;
+  font-weight: bold; font-size: 13px; cursor: move;
+  display: flex; justify-content: space-between; align-items: center;
+}
+#toggleBtn {
+  background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF;
+  padding: 2px 10px; cursor: pointer; font-weight: bold; font-size: 14px;
+}
+#panelBody { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.hint {
+  background: #0A192F; border: 1px solid #00CC44; color: #00CC44;
+  padding: 5px 6px; font-size: 11px; line-height: 1.3;
+}
+.row { display: flex; gap: 5px; flex-wrap: wrap; }
+button {
+  background: #1A1A1A; color: #FFFFFF; border: 1px solid #666666;
+  padding: 6px 5px; font-size: 11px; font-weight: bold; cursor: pointer; flex: 1;
+}
+button.active { background: #0066FF; border-color: #FFFFFF; }
+button.red-active { background: #FF2A2A; border-color: #FFD600; }
+button.gold-active { background: #CC9900; color: #000000; border-color: #FFFFFF; }
+button.green { background: #008833; border-color: #FFFFFF; }
+.slider-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: #DDDDDD;
+}
+input[type="range"] { width: 155px; accent-color: #0066FF; }
+#coordBar {
+  background: #141414; border: 1px solid #444444; padding: 5px 7px;
+  font-size: 11px; color: #FFD600; text-align: center; font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div id="lensGate">
+  <div id="lensGateBox">
+    <div id="lensGateTitle">ROTEYE M4 v2.0 — 3D-ЯБЛОКО (СФЕРА)</div>
+    <div id="lensGateText">Инженерно-графический прибор пространственной геометрии обзора. Отмечайте контуры и зоны по нейтральным ориентирам (оконная рама, жилой фасад, линия горизонта).</div>
+    <button id="btnStartGate" type="button">ПУСК / НАЧАТЬ РАБОТУ</button>
+  </div>
+</div>
+
+<canvas id="cv"></canvas>
+
+<div id="panel">
+  <div id="dragHandle">
+    <span>☰ ROTEYE M4 v2.0 — 3D-ЯБЛОКО</span>
+    <button id="toggleBtn" type="button">_</button>
+  </div>
+  <div id="panelBody">
+    <div class="hint" id="modeHint">Точка или Лассо — отметить зону на сфере. ПКМ — вращать шар.</div>
+    <div id="coordBar">Азимут: — | Угол от центра: — | Сектор: —</div>
+    <div class="row">
+      <button id="mMark" class="active" type="button">ТОЧКА</button>
+      <button id="mLasso" type="button">КОНТУР (ЛАССО)</button>
+      <button id="mSpin" type="button">ВРАЩАТЬ</button>
+    </div>
+    <div class="row">
+      <button id="lTape" class="red-active" type="button">1: Лента</button>
+      <button id="lFar" type="button">2: Даль</button>
+      <button id="lOct" type="button">3: ОКТ 180°</button>
+    </div>
+    <div class="row">
+      <button id="bOctGrid" type="button">Сетка ОКТ 6×6: ВЫКЛ</button>
+      <button id="bFront" class="green" type="button">Взгляд 0°</button>
+    </div>
+    <div class="row">
+      <button id="bLoadBg" type="button">Подложка (Фото)</button>
+      <button id="bClearBg" type="button">Снять фото</button>
+    </div>
+    <div class="slider-row"><span>Яркость подложки (%)</span><input id="sBgAlpha" type="range" min="10" max="90" value="35"></div>
+    <div class="slider-row"><span>Размер точки (°)</span><input id="sSpot" type="range" min="1" max="12" value="3"></div>
+    <div class="slider-row"><span>Ширина экрана (см): <b id="vWidth">120</b></span><input id="sWidth" type="range" min="30" max="250" value="120"></div>
+    <div class="slider-row"><span>Дистанция глаз (см): <b id="vDist">400</b></span><input id="sDist" type="range" min="40" max="600" value="400"></div>
+    <div class="row">
+      <button id="bUndo" type="button">Откат</button>
+      <button id="bClear" type="button">Очистить</button>
+      <button id="bSave" type="button">PNG</button>
+      <button id="bHome" type="button">Меню</button>
+    </div>
+    <div class="row">
+      <button id="bExportJson" type="button">Сохранить JSON</button>
+      <button id="bImportJson" type="button">Загрузить JSON</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileBg" accept="image/*" style="display:none;">
+<input type="file" id="fileJson" accept=".json,application/json" style="display:none;">
+
+<script>
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let W = 0, H = 0;
+
+const LAYERS = new Array(
+  { name: "Лента", color: "#FF2A2A" },
+  { name: "Даль", color: "#0088FF" },
+  { name: "ОКТ 180°", color: "#FFD600" }
+);
+
+let state = {
+  action: "mark",
+  layer: 0,
+  showOctGrid: false,
+  spotDeg: 3,
+  screenCm: 120,
+  distCm: 400,
+  rotX: 0,
+  rotY: 0,
+  bgImg: null,
+  bgAlpha: 0.35,
+  marks: new Array(),
+  contours: new Array(),
+  activeContour: null
+};
+document.getElementById("btnStartGate").onclick = function() {
+  document.getElementById("lensGate").style.display = "none";
+};
+
+function resize() {
+  W = cv.width = window.innerWidth;
+  H = cv.height = window.innerHeight;
+  ctx.imageSmoothingEnabled = false;
+  draw();
+}
+window.addEventListener("resize", resize);
+
+const panel = document.getElementById("panel");
+const dragHandle = document.getElementById("dragHandle");
+const toggleBtn = document.getElementById("toggleBtn");
+const panelBody = document.getElementById("panelBody");
+let isDraggingPanel = false, pOffX = 0, pOffY = 0;
+
+if (window.innerWidth < 650) {
+  panelBody.style.display = "none";
+  toggleBtn.textContent = "+";
+}
+
+function startPanelDrag(cx, cy) {
+  isDraggingPanel = true;
+  const r = panel.getBoundingClientRect();
+  pOffX = cx - r.left;
+  pOffY = cy - r.top;
+  panel.style.left = r.left + "px";
+  panel.style.top = r.top + "px";
+}
+
+function movePanelDrag(cx, cy) {
+  if (!isDraggingPanel) return;
+  let nx = Math.max(0, Math.min(W - panel.offsetWidth, cx - pOffX));
+  let ny = Math.max(0, Math.min(H - panel.offsetHeight, cy - pOffY));
+  panel.style.left = nx + "px";
+  panel.style.top = ny + "px";
+}
+
+dragHandle.addEventListener("mousedown", function(e) {
+  if (e.target === toggleBtn) return;
+  startPanelDrag(e.clientX, e.clientY);
+});
+window.addEventListener("mousemove", function(e) { movePanelDrag(e.clientX, e.clientY); });
+window.addEventListener("mouseup", function() { isDraggingPanel = false; });
+
+dragHandle.addEventListener("touchstart", function(e) {
+  if (e.target === toggleBtn) return;
+  const t = e.touches.item(0);
+  startPanelDrag(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchmove", function(e) {
+  if (!isDraggingPanel) return;
+  e.preventDefault();
+  const t = e.touches.item(0);
+  movePanelDrag(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchend", function() { isDraggingPanel = false; });
+
+toggleBtn.addEventListener("click", function() {
+  if (panelBody.style.display === "none") {
+    panelBody.style.display = "flex";
+    toggleBtn.textContent = "_";
+  } else {
+    panelBody.style.display = "none";
+    toggleBtn.textContent = "+";
+  }
+});
+function getSphereRadius() {
+  return Math.min(W, H) * 0.42;
+}
+
+function projectPoint(eccDeg, clockDeg) {
+  const maxDeg = 35;
+  const theta = (eccDeg / maxDeg) * (Math.PI / 2);
+  const phi = (clockDeg - 90) * (Math.PI / 180);
+
+  let x = Math.sin(theta) * Math.cos(phi);
+  let y = Math.sin(theta) * Math.sin(phi);
+  let z = Math.cos(theta);
+
+  const cosY = Math.cos(state.rotY);
+  const sinY = Math.sin(state.rotY);
+  const x1 = x * cosY + z * sinY;
+  const z1 = -x * sinY + z * cosY;
+
+  const cosX = Math.cos(state.rotX);
+  const sinX = Math.sin(state.rotX);
+  const y2 = y * cosX - z1 * sinX;
+  const z2 = y * sinX + z1 * cosX;
+
+  const R = getSphereRadius();
+  return { sx: W / 2 + x1 * R, sy: H / 2 + y2 * R, z: z2 };
+}
+
+function getScreenFovDeg() {
+  const rad = 2 * Math.atan((state.screenCm / 2) / state.distCm);
+  return (rad * 180 / Math.PI).toFixed(1);
+}
+
+function drawCircleOnSphere(eccDeg, color, width, dash) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  let started = false;
+  for (let a = 0; a <= 360; a += 4) {
+    const pt = projectPoint(eccDeg, a);
+    if (pt.z >= -0.05) {
+      if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
+      else ctx.lineTo(pt.sx, pt.sy);
+    } else {
+      started = false;
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMeridian(clockDeg, color, width) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  let started = false;
+  for (let e = 0; e <= 30; e += 2) {
+    const pt = projectPoint(e, clockDeg);
+    if (pt.z >= -0.05) {
+      if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
+      else ctx.lineTo(pt.sx, pt.sy);
+    } else {
+      started = false;
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawOctGrid() {
+  if (!state.showOctGrid) return;
+  drawCircleOnSphere(1.7, "#FFD600", 1.5, new Array(4, 3));
+  drawCircleOnSphere(5.0, "#FFD600", 1.5, new Array(4, 3));
+  drawCircleOnSphere(10.0, "#FFD600", 2, new Array(6, 4));
+  const diag = new Array(45, 135, 225, 315);
+  for (let d = 0; d < diag.length; d++) {
+    ctx.save();
+    ctx.strokeStyle = "#FFD600";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash(new Array(4, 3));
+    ctx.beginPath();
+    let started = false;
+    for (let e = 1.7; e <= 10.0; e += 1) {
+      const pt = projectPoint(e, diag.at(d));
+      if (pt.z >= 0) {
+        if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
+        else ctx.lineTo(pt.sx, pt.sy);
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawContours() {
+  const list = state.contours.slice();
+  if (state.activeContour) list.push(state.activeContour);
+  for (let i = 0; i < list.length; i++) {
+    const c = list.at(i);
+    if (c.pts.length < 2) continue;
+    const col = LAYERS.at(c.layer).color;
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    for (let j = 0; j < c.pts.length; j++) {
+      const pItem = c.pts.at(j);
+      const pt = projectPoint(pItem.ecc, pItem.clock);
+      if (pt.z >= -0.05) {
+        if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
+        else ctx.lineTo(pt.sx, pt.sy);
+      } else {
+        started = false;
+      }
+    }
+    if (c.closed && c.pts.length > 2) {
+      const pZero = c.pts.at(0);
+      const firstPt = projectPoint(pZero.ecc, pZero.clock);
+      if (firstPt.z >= -0.05 && started) ctx.lineTo(firstPt.sx, firstPt.sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawMarks() {
+  for (let i = 0; i < state.marks.length; i++) {
+    const m = state.marks.at(i);
+    const pt = projectPoint(m.ecc, m.clock);
+    if (pt.z < 0) continue;
+    const col = LAYERS.at(m.layer).color;
+    const rPx = (m.size / 35) * getSphereRadius() * 0.7;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, Math.max(4, rPx), 0, Math.PI * 2);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(pt.sx, pt.sy, 3, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function draw() {
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, W, H);
+
+  const R = getSphereRadius();
+  if (state.bgImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.globalAlpha = state.bgAlpha;
+    const iw = state.bgImg.width;
+    const ih = state.bgImg.height;
+    const scale = Math.max((R * 2) / iw, (R * 2) / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(state.bgImg, W / 2 - dw / 2, H / 2 - dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  const rings = new Array(5, 10, 15, 20, 30);
+  for (let r = 0; r < rings.length; r++) {
+    const valR = rings.at(r);
+    const isMain = valR === 10 || valR === 30;
+    drawCircleOnSphere(valR, isMain ? "#0066FF" : "#223344", isMain ? 1.5 : 1, new Array());
+  }
+  for (let h = 0; h < 12; h++) {
+    const deg = h * 30;
+    const isAxis = deg % 90 === 0;
+    drawMeridian(deg, isAxis ? "#0066FF" : "#1C2833", isAxis ? 1.5 : 1);
+    const lbl = projectPoint(32.5, deg);
+    if (lbl.z > 0) {
+      ctx.fillStyle = isAxis ? "#FFFFFF" : "#8899AA";
+      ctx.font = "bold 12px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText((h === 0 ? 12 : h) + "ч", lbl.sx, lbl.sy + 4);
+    }
+  }
+
+  const fovHalf = parseFloat(getScreenFovDeg()) / 2;
+  if (fovHalf > 0.5 && fovHalf <= 34) {
+    drawCircleOnSphere(fovHalf, "#00CC44", 1.5, new Array(8, 5));
+  }
+
+  drawOctGrid();
+  drawContours();
+  drawMarks();
+
+  const pole = projectPoint(0, 0);
+  if (pole.z >= 0) {
+    ctx.beginPath();
+    ctx.arc(pole.sx, pole.sy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#FF2A2A";
+    ctx.fill();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#00CC44";
+  ctx.font = "bold 13px Arial";
+  ctx.textAlign = "right";
+  ctx.fillText("Поле экрана: " + getScreenFovDeg() + "° (±" + fovHalf.toFixed(1) + "°)", W - 16, 26);
+}
+
+function screenToSphere(sx, sy) {
+  const R = getSphereRadius();
+  const dx = (sx - W / 2) / R;
+  const dy = (sy - H / 2) / R;
+  const r2 = dx * dx + dy * dy;
+  if (r2 > 1) return null;
+  const z2 = Math.sqrt(1 - r2);
+
+  const cosX = Math.cos(-state.rotX);
+  const sinX = Math.sin(-state.rotX);
+  const y1 = dy * cosX - z2 * sinX;
+  const z1 = dy * sinX + z2 * cosX;
+
+  const cosY = Math.cos(-state.rotY);
+  const sinY = Math.sin(-state.rotY);
+  const x = dx * cosY + z1 * sinY;
+  const z = -dx * sinY + z1 * cosY;
+
+  const theta = Math.acos(Math.max(-1, Math.min(1, z)));
+  const eccDeg = (theta / (Math.PI / 2)) * 35;
+  let phi = Math.atan2(y1, x) * (180 / Math.PI) + 90;
+  if (phi < 0) phi += 360;
+  if (phi >= 360) phi -= 360;
+  return { ecc: eccDeg, clock: phi };
+}
+
+function getSectorName(ecc) {
+  if (ecc <= 1.7) return "Центр (0°–1.7°)";
+  if (ecc <= 5.0) return "Внутр. кольцо (1.7°–5°)";
+  if (ecc <= 10.0) return "Зона ОКТ 6×6 (5°–10°)";
+  return "Дальнее поле (>10°)";
+}
+
+let isSpinning = false, lastX = 0, lastY = 0;
+let historyStack = new Array();
+
+function pushHistory() {
+  historyStack.push(JSON.stringify({ marks: state.marks, contours: state.contours }));
+  if (historyStack.length > 15) historyStack.shift();
+}
+
+function updateCoordBar(cx, cy) {
+  const pos = screenToSphere(cx, cy);
+  const bar = document.getElementById("coordBar");
+  if (pos) {
+    const hr = Math.round(pos.clock / 30) || 12;
+    bar.textContent = "Азимут: " + Math.round(pos.clock) + "° (" + hr + "ч) | От центра: " + pos.ecc.toFixed(1) + "° | " + getSectorName(pos.ecc);
+  } else {
+    bar.textContent = "Азимут: — | Угол от центра: — | Вне сферы";
+  }
+}
+
+function onPointerDown(cx, cy, isRightBtn) {
+  if (isRightBtn || state.action === "spin") {
+    isSpinning = true;
+    lastX = cx;
+    lastY = cy;
+    return;
+  }
+  const pos = screenToSphere(cx, cy);
+  if (!pos) return;
+  if (state.action === "mark") {
+    pushHistory();
+    state.marks.push({ layer: state.layer, ecc: pos.ecc, clock: pos.clock, size: state.spotDeg });
+    draw();
+  } else if (state.action === "lasso") {
+    pushHistory();
+    state.activeContour = { layer: state.layer, pts: new Array(pos), closed: false };
+    draw();
+  }
+}
+
+function onPointerMove(cx, cy) {
+  if (isSpinning) {
+    state.rotY += (cx - lastX) * 0.007;
+    state.rotX += (cy - lastY) * 0.007;
+    lastX = cx;
+    lastY = cy;
+    draw();
+    return;
+  }
+  updateCoordBar(cx, cy);
+  if (state.activeContour) {
+    const pos = screenToSphere(cx, cy);
+    if (pos) {
+      const pts = state.activeContour.pts;
+      const last = pts.at(pts.length - 1);
+      if (Math.abs(pos.ecc - last.ecc) > 0.25 || Math.abs(pos.clock - last.clock) > 0.8) {
+        pts.push(pos);
+        draw();
+      }
+    }
+  }
+}
+
+function onPointerUp() {
+  isSpinning = false;
+  if (state.activeContour) {
+    if (state.activeContour.pts.length >= 3) {
+      state.activeContour.closed = true;
+      state.contours.push(state.activeContour);
+    }
+    state.activeContour = null;
+    draw();
+  }
+}
+
+cv.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+cv.addEventListener("mousedown", function(e) { onPointerDown(e.clientX, e.clientY, e.button === 2); });
+window.addEventListener("mousemove", function(e) { onPointerMove(e.clientX, e.clientY); });
+window.addEventListener("mouseup", onPointerUp);
+
+cv.addEventListener("touchstart", function(e) {
+  if (e.touches.length !== 1) return;
+  e.preventDefault();
+  const t = e.touches.item(0);
+  onPointerDown(t.clientX, t.clientY, false);
+}, { passive: false });
+window.addEventListener("touchmove", function(e) {
+  if (!isSpinning && !state.activeContour) return;
+  if (e.touches.length !== 1) return;
+  e.preventDefault();
+  const t = e.touches.item(0);
+  onPointerMove(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchend", onPointerUp);
+
+function setAction(act) {
+  state.action = act;
+  document.getElementById("mMark").className = act === "mark" ? "active" : "";
+  document.getElementById("mLasso").className = act === "lasso" ? "active" : "";
+  document.getElementById("mSpin").className = act === "spin" ? "active" : "";
+}
+
+function setLayer(idx) {
+  state.layer = idx;
+  document.getElementById("lTape").className = idx === 0 ? "red-active" : "";
+  document.getElementById("lFar").className = idx === 1 ? "active" : "";
+  document.getElementById("lOct").className = idx === 2 ? "gold-active" : "";
+}
+
+document.getElementById("mMark").onclick = function() { setAction("mark"); };
+document.getElementById("mLasso").onclick = function() { setAction("lasso"); };
+document.getElementById("mSpin").onclick = function() { setAction("spin"); };
+document.getElementById("lTape").onclick = function() { setLayer(0); };
+document.getElementById("lFar").onclick = function() { setLayer(1); };
+document.getElementById("lOct").onclick = function() { setLayer(2); };
+
+document.getElementById("bOctGrid").onclick = function() {
+  state.showOctGrid = !state.showOctGrid;
+  this.textContent = state.showOctGrid ? "Сетка ОКТ 6×6: ВКЛ" : "Сетка ОКТ 6×6: ВЫКЛ";
+  this.className = state.showOctGrid ? "gold-active" : "";
+  draw();
+};
+
+document.getElementById("bFront").onclick = function() {
+  state.rotX = 0;
+  state.rotY = 0;
+  draw();
+};
+
+document.getElementById("bLoadBg").onclick = function() { document.getElementById("fileBg").click(); };
+document.getElementById("fileBg").onchange = function(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() { state.bgImg = img; draw(); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById("bClearBg").onclick = function() { state.bgImg = null; draw(); };
+document.getElementById("sBgAlpha").oninput = function() { state.bgAlpha = (+this.value) / 100; draw(); };
+
+document.getElementById("sSpot").oninput = function() { state.spotDeg = +this.value; };
+document.getElementById("sWidth").oninput = function() {
+  state.screenCm = +this.value;
+  document.getElementById("vWidth").textContent = this.value;
+  draw();
+};
+document.getElementById("sDist").oninput = function() {
+  state.distCm = +this.value;
+  document.getElementById("vDist").textContent = this.value;
+  draw();
+};
+
+document.getElementById("bUndo").onclick = function() {
+  if (historyStack.length === 0) return;
+  const prev = JSON.parse(historyStack.pop());
+  state.marks = prev.marks;
+  state.contours = prev.contours;
+  draw();
+};
+
+document.getElementById("bClear").onclick = function() {
+  pushHistory();
+  state.marks = new Array();
+  state.contours = new Array();
+  draw();
+};
+
+document.getElementById("bHome").onclick = function() { window.location.href = "index.html"; };
+
+document.getElementById("bSave").onclick = function() {
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
+  const a = document.createElement("a");
+  a.download = "ROTEYE_M4_SPHERE_" + stamp + ".png";
+  a.href = cv.toDataURL("image/png");
+  a.click();
+};
+
+document.getElementById("bExportJson").onclick = function() {
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
+  const payload = JSON.stringify({
+    origin: "ROTEYE_ORIGIN_4408838_MIT",
+    screenCm: state.screenCm,
+    distCm: state.distCm,
+    marks: state.marks,
+    contours: state.contours
+  }, null, 2);
+  const blob = new Blob(new Array(payload), { type: "application/json" });
+  const a = document.createElement("a");
+  a.download = "ROTEYE_M4_MAP_" + stamp + ".json";
+  a.href = URL.createObjectURL(blob);
+  a.click();
+};
+
+document.getElementById("bImportJson").onclick = function() { document.getElementById("fileJson").click(); };
+document.getElementById("fileJson").onchange = function(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      pushHistory();
+      if (data.marks) state.marks = data.marks;
+      if (data.contours) state.contours = data.contours;
+      if (data.screenCm) { state.screenCm = data.screenCm; document.getElementById("sWidth").value = data.screenCm; document.getElementById("vWidth").textContent = data.screenCm; }
+      if (data.distCm) { state.distCm = data.distCm; document.getElementById("sDist").value = data.distCm; document.getElementById("vDist").textContent = data.distCm; }
+      draw();
+    } catch (err) {}
+  };
+  reader.readAsText(file);
+};
+
+resize();
+</script>
+</body>
+</html>

@@ -3,781 +3,782 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="author" content="Sergey Olegovich Mostovshchikov (@Roteye)">
-<meta name="generator" content="ROTEYE FIELD SUITE v2.4 | Protocol Roticlouds (ROTEYE_ORIGIN)">
-<title>ROTEYE Test 1 v8.2: Плоская лента, Царапка и Визор (@Roteye)</title>
+<meta name="author" content="Mostovshchikov Sergey Olegovich (@Roteye) & AI Co-Architect">
+<meta name="rotesig" content="ROTEYE_ORIGIN_4408838_MIT">
+<title>ROTEYE T1 v12.1 — Туннель, Адаптивный Захват и Слепок</title>
 <style>
-/*
- * ROTEYE FIELD SUITE — Test 1: Flat Vector Stripes, Scratch & Visor
- * Copyright (c) 2026 Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович)
- * Project & Protocol: @Roteye / Roticlouds (ROTEYE_ORIGIN)
- * Architecture & Co-Design: Sergey O. Mostovshchikov (@Roteye) & AI Co-Architect
- * License: MIT
- */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #050505; color: #fff; font-family: system-ui, -apple-system, sans-serif; touch-action: none; user-select: none; }
-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-#hud { position: fixed; top: 12px; left: 12px; z-index: 40; width: 236px; background: rgba(12, 18, 32, 0.94); border: 1px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 8px 24px rgba(0,0,0,0.65); }
-#hud.min { width: auto; }
-#hud.min #hudBody { display: none; }
-#dragBar { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.12); padding: 5px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; cursor: move; }
-.trow { display: flex; gap: 4px; }
-.tbtn { background: rgba(255,255,255,0.18); border: none; color: #fff; border-radius: 4px; padding: 2px 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
-#hudBody { display: flex; flex-direction: column; gap: 5px; }
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; }
-.btn { border: none; border-radius: 5px; padding: 6px 4px; font-size: 10.5px; font-weight: 600; color: #fff; cursor: pointer; text-align: center; background: #334155; }
-.btn:active { opacity: 0.8; }
-.b-main { background: #0284c7; }
-.b-cut { background: #dc2626; }
-.b-pos { background: #d97706; }
-.b-sub { background: #475569; }
-.b-vis { background: #0d9488; }
-.b-ok { background: #16a34a; }
-.b-sav { background: #2563eb; }
-.b-anc { background: #7c3aed; }
-.sbox { background: rgba(255,255,255,0.06); border-radius: 5px; padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
-.slbl { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; font-weight: 600; }
-input[type=range] { width: 100%; height: 14px; accent-color: #38bdf8; cursor: pointer; }
-.crow { display: flex; gap: 3px; align-items: center; }
-.cpick { width: 26px; height: 25px; border: 1px solid rgba(255,255,255,0.3); border-radius: 5px; background: #1e293b; padding: 1px; cursor: pointer; }
-#toast { position: fixed; bottom: 14px; right: 14px; z-index: 50; background: rgba(15,23,42,0.95); border: 1px solid #38bdf8; color: #fff; padding: 7px 12px; border-radius: 7px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-#toast.show { opacity: 1; }
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+html, body { background: #000000; color: #FFFFFF; font-family: Arial, sans-serif; overflow: hidden; touch-action: none; }
+canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+#panel {
+  position: fixed; bottom: 12px; left: 12px; width: 375px; max-width: calc(100vw - 24px);
+  background: #0D0D0D; border: 2px solid #FF2A2A; z-index: 100; touch-action: none;
+}
+#dragHandle {
+  background: #FF2A2A; color: #FFFFFF; padding: 8px 10px;
+  font-weight: bold; font-size: 13px; cursor: move;
+  display: flex; justify-content: space-between; align-items: center;
+}
+#toggleBtn {
+  background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF;
+  padding: 2px 10px; cursor: pointer; font-weight: bold; font-size: 14px;
+}
+#panelBody { padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+.hint {
+  background: #1A1500; border: 1px solid #FFD600; color: #FFD600;
+  padding: 5px 6px; font-size: 11px; line-height: 1.3;
+}
+.row { display: flex; gap: 5px; flex-wrap: wrap; }
+button {
+  background: #1A1A1A; color: #FFFFFF; border: 1px solid #666666;
+  padding: 7px 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex: 1;
+}
+button.active { background: #0066FF; border-color: #FFFFFF; }
+button.cut-active { background: #FF2A2A; border-color: #FFD600; }
+button.green { background: #008833; border-color: #FFFFFF; }
+button.gold { background: #CC9900; color: #000000; border-color: #FFFFFF; }
+button:disabled { opacity: 0.35; cursor: not-allowed; }
+.slider-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; color: #DDDDDD;
+}
+input[type="range"] { width: 175px; accent-color: #FF2A2A; }
+input[type="range"]:disabled { opacity: 0.35; }
+#verdictBox {
+  display: none; position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%); width: 420px; max-width: 92vw;
+  background: #000000; border: 4px solid #FFD600; padding: 22px;
+  z-index: 200; text-align: center;
+}
+#verdictTitle { font-size: 22px; color: #FFD600; margin-bottom: 10px; }
+#verdictText { font-size: 15px; color: #FFFFFF; margin-bottom: 18px; line-height: 1.4; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<input type="file" id="tplFile" accept=".json" style="display:none">
-<div id="toast"></div>
-<div id="hud">
-  <div id="dragBar">
-    <span>✥ ROTEYE T1 v8.2</span>
-    <div class="trow">
-      <button type="button" class="tbtn" id="btnUndo" title="Откат (4 шага)">↩</button>
-      <button type="button" class="tbtn" id="btnAxis" title="Вертикаль / Горизонт">⇅</button>
-      <button type="button" class="tbtn" id="btnMin">—</button>
-    </div>
+<canvas id="cv"></canvas>
+
+<div id="panel">
+  <div id="dragHandle">
+    <span>☰ ROTEYE T1 v12.1 (ТУННЕЛЬ И СЛЕПОК)</span>
+    <button id="toggleBtn" type="button">_</button>
   </div>
-  <div id="hudBody">
-    <button type="button" class="btn b-main" id="btnMode">1. Дуга (Изгиб)</button>
-    <div class="g2">
-      <button type="button" class="btn b-sub" id="btnSub1">Радиус: Дуга</button>
-      <button type="button" class="btn b-sub" id="btnSub2">Форма: Ровно</button>
+  <div id="panelBody">
+    <div class="hint" id="modeHint">Этап 1: Настрой ленты и туннель, затем жми «В ТЕСТ».</div>
+    <div class="row">
+      <button id="bStage" class="green" type="button">ЭТАП: НАСТРОЙКА → В ТЕСТ</button>
     </div>
-    <div class="sbox">
-      <div class="slbl"><span>Толщина ленты</span><span id="lblW">18 px</span></div>
-      <input type="range" id="rngW" min="2" max="110" step="1" value="18">
+    <div class="row">
+      <button id="bBg" type="button">Фон: ЧЁРНЫЙ</button>
+      <button id="bOrient" type="button">Ось: ВЕРТИКАЛЬ</button>
     </div>
-    <div class="sbox">
-      <div class="slbl"><span>Раздвижка на экран</span><span id="lblGap">38 %</span></div>
-      <input type="range" id="rngGap" min="0" max="100" step="1" value="38">
+    <div class="row">
+      <button id="bSight" type="button">Прицел (Точка): ВЫКЛ</button>
+      <button id="bGhost" type="button">Слепок старта: ВЫКЛ</button>
     </div>
-    <div class="g2">
-      <div class="crow">
-        <button type="button" class="btn b-sub" style="flex:1" id="btnBg">Фон: Чёрн.</button>
-        <input type="color" class="cpick" id="bgPick" value="#050505" title="Свой цвет фона">
-      </div>
-      <div class="crow">
-        <button type="button" class="btn b-sub" style="flex:1" id="btnTime">Свет: Авто</button>
-        <input type="color" class="cpick" id="stPick" value="#FF0000" title="Цвет выбранной ленты">
-      </div>
+    <div class="slider-row"><span>Толщина лент</span><input id="sThick" type="range" min="12" max="120" value="44"></div>
+    <div class="slider-row"><span>Зазор (Туннель)</span><input id="sGap" type="range" min="0" max="100" value="24"></div>
+    <div class="slider-row"><span>Сдвиг группы</span><input id="sShift" type="range" min="-300" max="300" value="0"></div>
+    <div class="row">
+      <button id="tCut" class="cut-active" type="button">1. Разрыв</button>
+      <button id="tBend" type="button">2. Изгиб</button>
+      <button id="tColor" type="button">3. Цвет полосы</button>
     </div>
-    <div class="g2">
-      <button type="button" class="btn b-sub" id="btnCenter">Прицел: Выкл</button>
-      <button type="button" class="btn b-anc" id="btnAnchor">🎯 Якорь: Скрыт</button>
+    <div id="cutControls">
+      <div class="slider-row"><span>Край отрезка (Торец)</span><input id="sCutEdge" type="range" min="0" max="1000" value="500" disabled></div>
+      <div class="slider-row"><span>Величина выреза</span><input id="sCutSize" type="range" min="10" max="600" value="70" disabled></div>
     </div>
-    <button type="button" class="btn b-vis" id="btnVisor">👁 В Визор + 0</button>
-    <div class="g3">
-      <button type="button" class="btn b-sub" id="btnTplSave">💾 Шаблон</button>
-      <button type="button" class="btn b-sub" id="btnTplLoad">📂 Загр.</button>
-      <button type="button" class="btn b-sub" id="btnAI">📋 ИИ-Гид</button>
+    <div id="bendControls" style="display:none;">
+      <div class="slider-row"><span>Ширина (Радиус) дуги</span><input id="sBendRad" type="range" min="30" max="450" value="140"></div>
+      <div class="slider-row"><span>Сила / Выгиб дуги</span><input id="sBendShift" type="range" min="-250" max="250" value="0" disabled></div>
     </div>
-    <div class="g2">
-      <button type="button" class="btn b-ok" id="btnReset">✅ Всё ровно</button>
-      <button type="button" class="btn b-sav" id="btnSave">📷 PNG</button>
+    <div class="row">
+      <button id="mQuick" class="active" type="button">БЫСТРЫЙ ЧИРК</button>
+      <button id="mPro" type="button">ВИЗОР ПРОФИ</button>
+    </div>
+    <div class="row" id="quickActions">
+      <button id="bCheck" class="gold" type="button">ПРОВЕРИТЬ РЕЗУЛЬТАТ</button>
+    </div>
+    <div class="row" id="proActions" style="display:none;">
+      <button id="bVisor" class="green" type="button">В Визор + 0</button>
+    </div>
+    <div class="row">
+      <button id="bUndo" type="button">Откат</button>
+      <button id="bReset" type="button">К старту</button>
+      <button id="bSave" type="button">PNG</button>
+      <button id="bHome" type="button">Меню</button>
     </div>
   </div>
 </div>
+
+<div id="verdictBox">
+  <div id="verdictTitle">РЕЗУЛЬТАТ</div>
+  <div id="verdictText"></div>
+  <div class="row">
+    <button id="vClose" class="green" type="button">ИДИ ДОМОЙ (ВСЁ ЯСНО)</button>
+    <button id="vToPro" class="active" type="button">ИДЁМ ДАЛЬШЕ (В ВИЗОР)</button>
+  </div>
+</div>
 <script>
-var ROTEYE_ORIGIN = {
-  suite: "ROTEYE FIELD SUITE v2.4",
-  module: "Test 1 v8.2: Flat Vector Stripes, Scratch & Visor",
-  author: "Sergey Olegovich Mostovshchikov (Мостовщиков Сергей Олегович)",
-  handle: "@Roteye",
-  protocol: "Roticlouds",
-  license: "MIT",
-  rules: [
-    "1 замер = 1 укус (фиксация в Визор и обнуление поля)",
-    "Цвет на цвет без сглаживания (imageSmoothingEnabled = false)",
-    "Свободный прицел: фиксация на личном якорном разломе, центральная метка опциональна",
-    "Наблюдение -> Память -> Фиксация для больших дистанций"
-  ]
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+let W = 0, H = 0;
+
+const PALETTE = new Array("#FF2A2A", "#0066FF", "#FFD600", "#00CC44", "#FFFFFF");
+const START_COLORS = new Array(3, 2, 1, 0, 0, 1, 2, 3);
+const BACKGROUNDS = new Array(
+  { name: "ЧЁРНЫЙ", hex: "#000000" },
+  { name: "ТЁМНО-СЕРЫЙ", hex: "#242424" },
+  { name: "СЕРЫЙ", hex: "#606060" },
+  { name: "БЕЛЫЙ", hex: "#EFEFEF" },
+  { name: "ТЁМНО-СИНИЙ", hex: "#0A192F" }
+);
+
+let state = {
+  inTest: false,
+  bgIndex: 0,
+  showSight: false,
+  showGhost: false,
+  mode: "quick",
+  tool: "cut",
+  vertical: true,
+  thick: 44,
+  gap: 24,
+  groupShift: 0,
+  stripes: new Array(),
+  drawOrder: new Array(0, 1, 2, 3, 4, 5, 6, 7),
+  activeTarget: null,
+  activeNode: null,
+  hoverHint: null,
+  visor: new Array(),
+  history: new Array()
 };
 
-var c = document.getElementById('c');
-var ctx = c.getContext('2d');
-var W = 0, H = 0, cx = 0, cy = 0, SEGS = 120;
-var initPal = new Array('#FF0000', '#0033FF', '#FFEE00', '#00DD00');
-var cyclePal = new Array('#FF0000', '#0033FF', '#FFEE00', '#00DD00', '#FFFFFF', '#FF6600', '#D946EF', '#06B6D4');
-var bgs = new Array(
-  { n: 'Фон: Чёрн.', v: '#050505' },
-  { n: 'Фон: Серый', v: '#64748b' },
-  { n: 'Фон: Белый', v: '#f8fafc' }
-);
-var radii = new Array(
-  { n: 'Радиус: Дуга', px: 135 },
-  { n: 'Радиус: Средн.', px: 75 },
-  { n: 'Радиус: Месяц', px: 34 }
-);
-var shapes = new Array(
-  { n: 'Форма: Ровно', m: 0 },
-  { n: 'Форма: Выпир.', m: 1 },
-  { n: 'Форма: Сужен.', m: -1 }
-);
-var times = new Array('Авто', 'Утро', 'День', 'Сумерки', 'Ночь');
-
-var bgI = 0, rdI = 0, shI = 0, tmI = 0;
-var stripeW = 18;
-var spreadPct = 38;
-var bgCol = '#050505';
-var axis = 'v';
-var mode = 0;
-var cutMode = 0;
-var tipMode = 0;
-var layerMode = 1;
-var showCenter = false;
-var stripeColors = new Array('#FF0000','#0033FF','#FFEE00','#00DD00','#FF0000','#0033FF','#FFEE00','#00DD00');
-
-var list = new Array();
-var visorLayers = new Array();
-var anchorLayer = null;
-var showAnchor = false;
-var hist = new Array();
-var selIdx = 0;
-var zTop = 20;
-
-function toast(msg) {
-  var t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._tm);
-  t._tm = setTimeout(function() { t.classList.remove('show'); }, 2200);
+function initStripes() {
+  state.stripes = new Array();
+  state.drawOrder = new Array(0, 1, 2, 3, 4, 5, 6, 7);
+  state.activeTarget = null;
+  state.activeNode = null;
+  state.hoverHint = null;
+  for (let i = 0; i < START_COLORS.length; i++) {
+    state.stripes.push({
+      colorIdx: START_COLORS[i],
+      nodes: new Array(),
+      cuts: new Array()
+    });
+  }
+  syncToolSliders();
 }
 
-function isLight(hex) {
-  var h = hex.replace('#', '');
-  var r = parseInt(h.substring(0, 2), 16);
-  var g = parseInt(h.substring(2, 4), 16);
-  var b = parseInt(h.substring(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 145;
+function bringStripeToTop(idx) {
+  const pos = state.drawOrder.indexOf(idx);
+  if (pos !== -1) {
+    state.drawOrder.splice(pos, 1);
+    state.drawOrder.push(idx);
+  }
 }
 
-function getLightTag() {
-  if (tmI > 0) return times[tmI];
-  var h = new Date().getHours();
-  if (h >= 5 && h < 11) return 'Утро';
-  if (h >= 11 && h < 17) return 'День';
-  if (h >= 17 && h < 22) return 'Сумерки';
-  return 'Ночь';
+function resize() {
+  W = cv.width = window.innerWidth;
+  H = cv.height = window.innerHeight;
+  ctx.imageSmoothingEnabled = false;
+  draw();
+}
+window.addEventListener("resize", resize);
+
+const panel = document.getElementById("panel");
+const dragHandle = document.getElementById("dragHandle");
+const toggleBtn = document.getElementById("toggleBtn");
+const panelBody = document.getElementById("panelBody");
+let isDraggingPanel = false, pOffX = 0, pOffY = 0;
+
+function startPanelDrag(cx, cy) {
+  isDraggingPanel = true;
+  const r = panel.getBoundingClientRect();
+  pOffX = cx - r.left;
+  pOffY = cy - r.top;
+  panel.style.bottom = "auto";
+  panel.style.right = "auto";
+  panel.style.left = r.left + "px";
+  panel.style.top = r.top + "px";
 }
 
-function pushHist() {
-  hist.push(JSON.stringify(list));
-  if (hist.length > 4) hist.shift();
+function movePanelDrag(cx, cy) {
+  if (!isDraggingPanel) return;
+  let nx = Math.max(0, Math.min(W - panel.offsetWidth, cx - pOffX));
+  let ny = Math.max(0, Math.min(H - panel.offsetHeight, cy - pOffY));
+  panel.style.left = nx + "px";
+  panel.style.top = ny + "px";
 }
 
-function getBasePos(side, idx) {
-  var span = (axis === 'v') ? W : H;
-  var halfSpan = span * 0.5;
-  var margin = 6 + stripeW * 0.5;
-  var maxOuter = Math.max(margin + stripeW * 3.5, halfSpan - margin);
-  var minStep = stripeW + 2;
-  var maxStep = Math.max(minStep, maxOuter / 4.2);
-  var step = minStep + (maxStep - minStep) * (spreadPct / 100);
-  var mid = (axis === 'v') ? cx : cy;
-  return mid + side * (step * (idx + 0.7));
+dragHandle.addEventListener("mousedown", function(e) {
+  if (e.target === toggleBtn) return;
+  startPanelDrag(e.clientX, e.clientY);
+});
+window.addEventListener("mousemove", function(e) { movePanelDrag(e.clientX, e.clientY); });
+window.addEventListener("mouseup", function() { isDraggingPanel = false; });
+
+dragHandle.addEventListener("touchstart", function(e) {
+  if (e.target === toggleBtn) return;
+  const t = e.touches[0];
+  startPanelDrag(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchmove", function(e) {
+  if (!isDraggingPanel) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  movePanelDrag(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchend", function() { isDraggingPanel = false; });
+
+toggleBtn.addEventListener("click", function() {
+  if (panelBody.style.display === "none") {
+    panelBody.style.display = "flex";
+    toggleBtn.textContent = "_";
+  } else {
+    panelBody.style.display = "none";
+    toggleBtn.textContent = "+";
+  }
+});
+
+function getStripeBase(i) {
+  const g = state.gap;
+  const t = state.thick;
+  const total = 8 * t + 9 * g;
+  const center = state.vertical ? W / 2 : H / 2;
+  let pos = center - total / 2 + state.groupShift + g * 0.5;
+  for (let k = 0; k < i; k++) {
+    pos += t + (k === 3 ? g * 2 : g);
+  }
+  return pos;
 }
 
-function buildStripes(keepColors) {
-  W = c.width = window.innerWidth;
-  H = c.height = window.innerHeight;
-  cx = W / 2;
-  cy = H / 2;
-  list = new Array();
-  var sides = new Array(-1, 1);
-  var n = 0;
-  for (var s = 0; s < 2; s++) {
-    for (var i = 0; i < 4; i++) {
-      var col = keepColors ? stripeColors[n] : initPal[i];
-      stripeColors[n] = col;
-      var base = getBasePos(sides[s], i);
-      var pts = new Array();
-      var len = (axis === 'v') ? H : W;
-      var start = len * 0.05;
-      var end = len * 0.95;
-      for (var k = 0; k <= SEGS; k++) {
-        var t = start + (end - start) * (k / SEGS);
-        pts.push({ u: t, v: base, w: 1.0, brk: false, z: n + 1 });
+function getSegments(st, mainLen) {
+  if (st.cuts.length === 0) return new Array(new Array(0, mainLen));
+  const sorted = st.cuts.slice().sort(function(a, b) { return a.start - b.start; });
+  let segs = new Array(new Array(0, mainLen));
+  for (let c = 0; c < sorted.length; c++) {
+    const cs = Math.max(0, sorted[c].start);
+    const ce = Math.min(mainLen, sorted[c].end);
+    let nextSegs = new Array();
+    for (let s = 0; s < segs.length; s++) {
+      const a = segs[s][0], b = segs[s][1];
+      if (ce <= a || cs >= b) {
+        nextSegs.push(new Array(a, b));
+      } else {
+        if (cs > a + 2) nextSegs.push(new Array(a, cs));
+        if (ce < b - 2) nextSegs.push(new Array(ce, b));
       }
-      list.push({ id: n, col: col, side: sides[s], idx: i, base: base, shift: 0, pts: pts });
-      n++;
     }
+    segs = nextSegs;
   }
-  document.getElementById('stPick').value = list[selIdx].col;
+  return segs;
 }
 
-function updateLayoutOnly() {
-  for (var i = 0; i < list.length; i++) {
-    var s = list[i];
-    var newBase = getBasePos(s.side, s.idx);
-    var dv = newBase - s.base;
-    s.base = newBase;
-    for (var k = 0; k < s.pts.length; k++) {
-      s.pts[k].v += dv;
+function getEdgeOffsets(st, p, segStart, segEnd) {
+  let off1 = 0, off2 = 0;
+  for (let k = 0; k < st.nodes.length; k++) {
+    const nd = st.nodes[k];
+    if (nd.pos < segStart || nd.pos > segEnd) continue;
+    const dist = Math.abs(p - nd.pos);
+    if (dist < nd.rad) {
+      const w = Math.cos((dist / nd.rad) * (Math.PI / 2));
+      const val = nd.shift * w;
+      if (nd.side === "left") off1 += val;
+      else if (nd.side === "right") off2 += val;
+      else { off1 += val; off2 += val; }
     }
   }
+  return new Array(off1, off2);
 }
 
-function loadDefaultTemplate() {
-  try {
-    var raw = localStorage.getItem('ROTEYE_T1_TPL');
-    if (!raw) return false;
-    var tpl = JSON.parse(raw);
-    if (tpl.bgCol) { bgCol = tpl.bgCol; document.getElementById('bgPick').value = bgCol; }
-    if (typeof tpl.stripeW === 'number') stripeW = tpl.stripeW;
-    if (typeof tpl.spreadPct === 'number') spreadPct = tpl.spreadPct;
-    if (tpl.axis) axis = tpl.axis;
-    if (Array.isArray(tpl.colors) && tpl.colors.length === 8) stripeColors = tpl.colors.slice();
-    if (tpl.anchor) anchorLayer = tpl.anchor;
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-function drawStripeData(targetCtx, dataList, alphaVal, isAnchor) {
-  targetCtx.save();
-  targetCtx.imageSmoothingEnabled = false;
-  targetCtx.globalAlpha = alphaVal;
-  var quads = new Array();
+function getAdaptiveHitZone(cx, cy) {
+  const cross = state.vertical ? cx : cy;
+  const mainP = state.vertical ? cy : cx;
+  const outerPad = Math.min(14, Math.max(3, state.gap * 0.4));
+  let bestIdx = -1;
+  let bestDist = 99999;
 
-  for (var i = 0; i < dataList.length; i++) {
-    var s = dataList[i];
-    var pts = s.pts;
-    for (var k = 0; k < pts.length - 1; k++) {
-      var p1 = pts[k];
-      var p2 = pts[k + 1];
-      if (p1.brk || p2.brk) continue;
-      var hw1 = (stripeW * 0.5) * p1.w;
-      var hw2 = (stripeW * 0.5) * p2.w;
-      var zVal = Math.max(p1.z, p2.z);
-      quads.push({ col: s.col, z: zVal, p1: p1, p2: p2, hw1: hw1, hw2: hw2 });
+  for (let k = state.drawOrder.length - 1; k >= 0; k--) {
+    const i = state.drawOrder[k];
+    const b = getStripeBase(i);
+    if (cross >= b - outerPad && cross <= b + state.thick + outerPad) {
+      const center = b + state.thick * 0.5;
+      const dist = Math.abs(cross - center);
+      if (cross >= b && cross <= b + state.thick) {
+        bestIdx = i;
+        break;
+      }
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
     }
   }
+  if (bestIdx === -1) return null;
 
-  quads.sort(function(a, b) { return a.z - b.z; });
+  const basePos = getStripeBase(bestIdx);
+  const rel = (cross - basePos) / state.thick;
+  let side = "both";
+  if (rel <= 0.36) side = "left";
+  else if (rel >= 0.64) side = "right";
 
-  for (var q = 0; q < quads.length; q++) {
-    var item = quads[q];
-    var a1 = item.p1;
-    var a2 = item.p2;
-    targetCtx.fillStyle = item.col;
-    targetCtx.beginPath();
-    if (axis === 'v') {
-      targetCtx.moveTo(a1.v - item.hw1, a1.u - 0.6);
-      targetCtx.lineTo(a1.v + item.hw1, a1.u - 0.6);
-      targetCtx.lineTo(a2.v + item.hw2, a2.u + 0.6);
-      targetCtx.lineTo(a2.v - item.hw2, a2.u + 0.6);
+  return { idx: bestIdx, side: side, mainP: mainP, crossP: cross, basePos: basePos };
+}
+function drawStripe(st, basePos, isVisor) {
+  const mainLen = state.vertical ? H : W;
+  const segs = getSegments(st, mainLen);
+  const col = PALETTE[st.colorIdx];
+  const step = 2;
+
+  ctx.fillStyle = col;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  ctx.setLineDash(isVisor ? new Array(8, 6) : new Array());
+
+  for (let s = 0; s < segs.length; s++) {
+    const pStart = segs[s][0];
+    const pEnd = segs[s][1];
+    ctx.beginPath();
+    for (let p = pStart; p <= pEnd; p += step) {
+      const offs = getEdgeOffsets(st, p, pStart, pEnd);
+      const x1 = basePos + offs[0];
+      if (state.vertical) {
+        if (p === pStart) ctx.moveTo(x1, p);
+        else ctx.lineTo(x1, p);
+      } else {
+        if (p === pStart) ctx.moveTo(p, x1);
+        else ctx.lineTo(p, x1);
+      }
+    }
+    for (let p = pEnd; p >= pStart; p -= step) {
+      const offs = getEdgeOffsets(st, p, pStart, pEnd);
+      const x2 = basePos + state.thick + offs[1];
+      if (state.vertical) ctx.lineTo(x2, p);
+      else ctx.lineTo(p, x2);
+    }
+    ctx.closePath();
+    if (isVisor) ctx.stroke();
+    else ctx.fill();
+  }
+  ctx.setLineDash(new Array());
+}
+
+function drawHoverGuide() {
+  if (!state.hoverHint || drag) return;
+  const h = state.hoverHint;
+  const st = state.stripes[h.idx];
+  const mainLen = state.vertical ? H : W;
+  const p1 = Math.max(0, h.mainP - 35);
+  const p2 = Math.min(mainLen, h.mainP + 35);
+
+  ctx.save();
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = 3;
+
+  if (state.tool === "cut") {
+    const x1 = h.basePos - 4;
+    const x2 = h.basePos + state.thick + 4;
+    ctx.beginPath();
+    if (state.vertical) {
+      ctx.moveTo(x1, h.mainP); ctx.lineTo(x2, h.mainP);
     } else {
-      targetCtx.moveTo(a1.u - 0.6, a1.v - item.hw1);
-      targetCtx.lineTo(a1.u - 0.6, a1.v + item.hw1);
-      targetCtx.lineTo(a2.u + 0.6, a2.v + item.hw2);
-      targetCtx.lineTo(a2.u + 0.6, a2.v - item.hw2);
+      ctx.moveTo(h.mainP, x1); ctx.lineTo(h.mainP, x2);
     }
-    targetCtx.closePath();
-    targetCtx.fill();
-  }
-
-  if (isAnchor) {
-    targetCtx.strokeStyle = '#FFFFFF';
-    targetCtx.lineWidth = 2;
-    targetCtx.setLineDash(new Array(5, 5));
-    for (var m = 0; m < dataList.length; m++) {
-      var st = dataList[m];
-      for (var j = 1; j < st.pts.length - 1; j++) {
-        if (st.pts[j].brk && !st.pts[j - 1].brk) {
-          var bp = st.pts[j - 1];
-          var bx = (axis === 'v') ? bp.v : bp.u;
-          var by = (axis === 'v') ? bp.u : bp.v;
-          targetCtx.beginPath();
-          targetCtx.arc(bx, by, stripeW * 0.9 + 10, 0, Math.PI * 2);
-          targetCtx.stroke();
+    ctx.stroke();
+  } else if (state.tool === "bend") {
+    const drawEdge = function(isLeft) {
+      ctx.beginPath();
+      for (let p = p1; p <= p2; p += 4) {
+        const offs = getEdgeOffsets(st, p, 0, mainLen);
+        const pos = isLeft ? (h.basePos + offs[0] - 2) : (h.basePos + state.thick + offs[1] + 2);
+        if (state.vertical) {
+          if (p === p1) ctx.moveTo(pos, p); else ctx.lineTo(pos, p);
+        } else {
+          if (p === p1) ctx.moveTo(p, pos); else ctx.lineTo(p, pos);
         }
       }
-    }
+      ctx.stroke();
+    };
+    if (h.side === "left" || h.side === "both") drawEdge(true);
+    if (h.side === "right" || h.side === "both") drawEdge(false);
   }
-  targetCtx.restore();
+  ctx.restore();
+}
+
+function drawGhost() {
+  if (!state.showGhost) return;
+  ctx.save();
+  ctx.setLineDash(new Array(6, 5));
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < state.stripes.length; i++) {
+    const basePos = getStripeBase(i);
+    ctx.strokeStyle = PALETTE[state.stripes[i].colorIdx];
+    if (state.vertical) ctx.strokeRect(basePos, 0, state.thick, H);
+    else ctx.strokeRect(0, basePos, W, state.thick);
+  }
+  ctx.restore();
+}
+
+function drawSight() {
+  if (!state.showSight) return;
+  const cx = W / 2 + (state.vertical ? state.groupShift : 0);
+  const cy = H / 2 + (state.vertical ? 0 : state.groupShift);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#FF2A2A";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+  ctx.fillStyle = "#000000";
+  ctx.fill();
+  ctx.restore();
 }
 
 function draw() {
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = bgCol;
+  ctx.fillStyle = BACKGROUNDS[state.bgIndex].hex;
   ctx.fillRect(0, 0, W, H);
 
-  for (var v = 0; v < visorLayers.length; v++) {
-    drawStripeData(ctx, visorLayers[v], 0.24, false);
+  for (let v = 0; v < state.visor.length; v++) {
+    const item = state.visor[v];
+    drawStripe(item.stripe, item.basePos, true);
   }
-
-  if (showAnchor && anchorLayer) {
-    drawStripeData(ctx, anchorLayer, 0.35, true);
+  for (let k = 0; k < state.drawOrder.length; k++) {
+    const idx = state.drawOrder[k];
+    drawStripe(state.stripes[idx], getStripeBase(idx), false);
   }
-
-  drawStripeData(ctx, list, 1.0, false);
-
-  if (showCenter) {
-    var mCol = isLight(bgCol) ? '#0f172a' : '#FFFFFF';
-    ctx.save();
-    ctx.fillStyle = mCol;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#FF0000';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-}
-var actStripe = null;
-var actSegRange = null;
-var isDown = false;
-var lastU = 0;
-var lastV = 0;
-
-function getUV(e) {
-  return (axis === 'v') ? { u: e.clientY, v: e.clientX } : { u: e.clientX, v: e.clientY };
+  drawGhost();
+  drawHoverGuide();
+  drawSight();
 }
 
-function hitTest(u, v) {
-  var maxDist = Math.max(24, stripeW * 0.95);
-  var best = null;
-  var bestZ = -1;
-  var bestIdx = -1;
+let drag = null;
 
-  for (var i = 0; i < list.length; i++) {
-    var s = list[i];
-    for (var k = 0; k < s.pts.length; k++) {
-      var p = s.pts[k];
-      if (p.brk) continue;
-      var d = Math.hypot(p.u - u, p.v - v);
-      if (d < maxDist && (p.z >= bestZ || d < maxDist * 0.6)) {
-        maxDist = d;
-        best = s;
-        bestZ = p.z;
-        bestIdx = k;
-      }
+function saveHistory() {
+  state.history.push(JSON.stringify({ stripes: state.stripes, drawOrder: state.drawOrder }));
+  if (state.history.length > 10) state.history.shift();
+}
+
+function syncToolSliders() {
+  const sCutEdge = document.getElementById("sCutEdge");
+  const sCutSize = document.getElementById("sCutSize");
+  const sBendShift = document.getElementById("sBendShift");
+  const mainLen = state.vertical ? H : W;
+
+  if (state.activeTarget && mainLen > 0) {
+    const cut = state.activeTarget.cut;
+    const edgeVal = state.activeTarget.endSide === "top" ? cut.start : cut.end;
+    sCutEdge.disabled = false;
+    sCutSize.disabled = false;
+    sCutEdge.value = Math.round((edgeVal / mainLen) * 1000);
+    sCutSize.value = Math.round(cut.end - cut.start);
+  } else {
+    sCutEdge.disabled = true;
+    sCutSize.disabled = true;
+  }
+
+  if (state.activeNode) {
+    sBendShift.disabled = false;
+    sBendShift.value = Math.round(state.activeNode.shift);
+    document.getElementById("sBendRad").value = Math.round(state.activeNode.rad);
+  } else {
+    sBendShift.disabled = true;
+  }
+}
+
+function handlePointerDown(cx, cy, isTouch) {
+  const hit = getAdaptiveHitZone(cx, cy);
+  if (!hit) return;
+  saveHistory();
+  bringStripeToTop(hit.idx);
+  const st = state.stripes[hit.idx];
+  const mainLen = state.vertical ? H : W;
+  const mainP = hit.mainP;
+  const crossP = hit.crossP;
+
+  if (state.tool === "cut") {
+    let hitCut = null;
+    let endSide = "top";
+    const cutSnap = isTouch ? 45 : 70;
+    for (let c = 0; c < st.cuts.length; c++) {
+      const cut = st.cuts[c];
+      if (Math.abs(mainP - cut.start) < cutSnap) { hitCut = cut; endSide = "top"; break; }
+      if (Math.abs(mainP - cut.end) < cutSnap) { hitCut = cut; endSide = "bottom"; break; }
     }
-  }
-  return best ? { stripe: best, idx: bestIdx } : null;
-}
-
-function getContinuousRange(stripe, idx) {
-  var start = idx;
-  var end = idx;
-  while (start > 0 && !stripe.pts[start - 1].brk) start--;
-  while (end < stripe.pts.length - 1 && !stripe.pts[end + 1].brk) end++;
-  return { start: start, end: end };
-}
-
-function applyCut(u, v, multi) {
-  var vHit = Math.max(20, stripeW * 0.85);
-  var uRad = 7;
-  var changed = false;
-
-  for (var i = 0; i < list.length; i++) {
-    var s = list[i];
-    var hitStripe = false;
-    for (var k = 0; k < s.pts.length; k++) {
-      var p = s.pts[k];
-      if (Math.abs(p.v - v) < vHit && Math.abs(p.u - u) < uRad) {
-        p.brk = true;
-        hitStripe = true;
-        changed = true;
-      }
+    if (hitCut) {
+      state.activeTarget = { st: st, cut: hitCut, endSide: endSide };
+      drag = { type: "cutEdge", target: state.activeTarget, isTouch: isTouch, startP: mainP };
+    } else {
+      const half = (+document.getElementById("sCutSize").value) / 2;
+      const newCut = { start: Math.max(0, mainP - half), end: Math.min(mainLen, mainP + half) };
+      st.cuts.push(newCut);
+      state.activeTarget = { st: st, cut: newCut, endSide: "bottom" };
+      drag = { type: "cutEdge", target: state.activeTarget, isTouch: isTouch, startP: mainP };
     }
-    if (hitStripe && !multi) break;
+    syncToolSliders();
+  } else if (state.tool === "bend") {
+    const rad = +document.getElementById("sBendRad").value;
+    const nodeObj = { pos: mainP, shift: 0, rad: rad, side: hit.side };
+    st.nodes.push(nodeObj);
+    state.activeNode = nodeObj;
+    drag = { type: "bend", st: st, startCross: crossP, obj: nodeObj, isTouch: isTouch };
+    syncToolSliders();
+  } else if (state.tool === "color") {
+    st.colorIdx = (st.colorIdx + 1) % PALETTE.length;
   }
-  return changed;
+  state.hoverHint = null;
+  draw();
 }
 
-c.oncontextmenu = function(e) { e.preventDefault(); };
+function handlePointerMove(cx, cy) {
+  if (!drag) return;
+  const mainLen = state.vertical ? H : W;
+  const crossMax = (state.vertical ? W : H) * 0.42;
+  const mainP = state.vertical ? cy : cx;
+  const crossP = state.vertical ? cx : cy;
 
-c.onpointerdown = function(e) {
+  if (drag.type === "cutEdge") {
+    if (drag.isTouch && Math.abs(mainP - drag.startP) < 3) return;
+    const cut = drag.target.cut;
+    if (drag.target.endSide === "top") {
+      cut.start = Math.max(0, Math.min(mainP, cut.end - 6));
+    } else {
+      cut.end = Math.min(mainLen, Math.max(mainP, cut.start + 6));
+    }
+    syncToolSliders();
+  } else if (drag.type === "bend") {
+    let rawShift = crossP - drag.startCross;
+    if (drag.isTouch && Math.abs(rawShift) < 3) return;
+    drag.obj.shift = Math.max(-crossMax, Math.min(crossMax, rawShift));
+    syncToolSliders();
+  }
+  draw();
+}
+
+cv.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+cv.addEventListener("mousedown", function(e) {
   if (e.button !== 0) return;
-  e.preventDefault();
-  isDown = true;
-  var uv = getUV(e);
-  lastU = uv.u;
-  lastV = uv.v;
-
-  var hit = hitTest(uv.u, uv.v);
-  if (hit) {
-    selIdx = hit.stripe.id;
-    document.getElementById('stPick').value = hit.stripe.col;
-  }
-
-  if (mode === 0) {
-    if (!hit) return;
-    pushHist();
-    actStripe = hit.stripe;
-    zTop++;
-    var rad = radii[rdI].px;
-    var sh = shapes[shI].m;
-    for (var k = 0; k < actStripe.pts.length; k++) {
-      var p = actStripe.pts[k];
-      var du = Math.abs(p.u - uv.u);
-      if (du < rad) {
-        p.z = zTop;
-        if (sh !== 0) {
-          var factor = 0.5 * (1 + Math.cos((du / rad) * Math.PI));
-          p.w = Math.max(0.18, Math.min(2.4, p.w + sh * 0.22 * factor));
-        }
-      }
-    }
-    draw();
-  } else if (mode === 1) {
-    if (cutMode === 0 || cutMode === 1) {
-      pushHist();
-      if (applyCut(uv.u, uv.v, cutMode === 1)) draw();
-    } else if (cutMode === 2 && hit) {
-      pushHist();
-      actStripe = hit.stripe;
-      actSegRange = getContinuousRange(actStripe, hit.idx);
-      zTop++;
-      for (var j = actSegRange.start; j <= actSegRange.end; j++) {
-        actStripe.pts[j].z = zTop;
-      }
-      draw();
-    }
-  } else if (mode === 2 && hit) {
-    pushHist();
-    actStripe = hit.stripe;
-    var radLayer = 75;
-    if (layerMode === 1) zTop++;
-    for (var m = 0; m < actStripe.pts.length; m++) {
-      var pt = actStripe.pts[m];
-      if (Math.abs(pt.u - uv.u) < radLayer) {
-        pt.z = (layerMode === 1) ? zTop : 0;
-      }
-    }
-    draw();
-  }
-};
-
-c.onpointermove = function(e) {
-  if (!isDown) return;
-  e.preventDefault();
-  var uv = getUV(e);
-  var dv = uv.v - lastV;
-  lastU = uv.u;
-  lastV = uv.v;
-
-  if (mode === 0 && actStripe) {
-    var rad = radii[rdI].px;
-    zTop++;
-    for (var k = 0; k < actStripe.pts.length; k++) {
-      var p = actStripe.pts[k];
-      var du = Math.abs(p.u - uv.u);
-      if (du < rad) {
-        var inf = 0.5 * (1 + Math.cos((du / rad) * Math.PI));
-        p.v += dv * inf;
-        p.z = zTop;
-      }
-    }
-    draw();
-  } else if (mode === 1) {
-    if (cutMode === 0 || cutMode === 1) {
-      if (applyCut(uv.u, uv.v, cutMode === 1)) draw();
-    } else if (cutMode === 2 && actStripe && actSegRange) {
-      var st = actSegRange.start;
-      var en = actSegRange.end;
-      var midIdx = Math.floor((st + en) * 0.5);
-      var moveTop = (Math.abs(st - midIdx) >= Math.abs(en - midIdx)) ? (uv.u <= actStripe.pts[midIdx].u) : true;
-      var span = Math.max(1, en - st);
-      for (var j = st; j <= en; j++) {
-        var t = (j - st) / span;
-        var weight = moveTop ? (1 - t) : t;
-        var pt = actStripe.pts[j];
-        pt.v += dv * Math.pow(weight, 1.35);
-        if (tipMode === 1 && weight > 0.65) {
-          var tipK = (weight - 0.65) / 0.35;
-          pt.w = Math.max(0.05, 1.0 - tipK * 0.92);
-        }
-      }
-      draw();
-    }
-  } else if (mode === 2 && actStripe) {
-    actStripe.shift += dv;
-    for (var m = 0; m < actStripe.pts.length; m++) {
-      actStripe.pts[m].v += dv;
-    }
-    draw();
-  }
-};
-
-window.onpointerup = function() {
-  isDown = false;
-  actStripe = null;
-  actSegRange = null;
-  draw();
-};
-function refreshSubButtons() {
-  var b1 = document.getElementById('btnSub1');
-  var b2 = document.getElementById('btnSub2');
-  if (mode === 0) {
-    b1.textContent = radii[rdI].n;
-    b2.textContent = shapes[shI].n;
-  } else if (mode === 1) {
-    var cNames = new Array('Рез: Нож (1)', 'Рез: Коготь', 'Край: Сдвиг');
-    var tNames = new Array('Остриё: Ровно', 'Остриё: Хвост');
-    b1.textContent = cNames[cutMode];
-    b2.textContent = tNames[tipMode];
+  handlePointerDown(e.clientX, e.clientY, false);
+});
+window.addEventListener("mousemove", function(e) {
+  if (drag) {
+    handlePointerMove(e.clientX, e.clientY);
   } else {
-    b1.textContent = (layerMode === 1) ? 'Косынка: Над' : 'Косынка: Под';
-    b2.textContent = 'Смена цвета';
+    const nextHint = getAdaptiveHitZone(e.clientX, e.clientY);
+    state.hoverHint = nextHint;
+    draw();
+  }
+});
+window.addEventListener("mouseup", function() { drag = null; });
+cv.addEventListener("mouseleave", function() { state.hoverHint = null; draw(); });
+
+cv.addEventListener("touchstart", function(e) {
+  if (e.touches.length !== 1) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerDown(t.clientX, t.clientY, true);
+}, { passive: false });
+window.addEventListener("touchmove", function(e) {
+  if (!drag || e.touches.length !== 1) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  handlePointerMove(t.clientX, t.clientY);
+}, { passive: false });
+window.addEventListener("touchend", function() { drag = null; });
+
+function updateStageUI() {
+  const bStage = document.getElementById("bStage");
+  const hint = document.getElementById("modeHint");
+  if (state.inTest) {
+    bStage.textContent = "ЭТАП: ИДЁТ ТЕСТ (НАЖМИ ДЛЯ НАСТРОЙКИ)";
+    bStage.className = "cut-active";
+    hint.textContent = "Этап 2: Смотри в туннель. Пальцем или мышью делай разрыв / изгиб.";
+  } else {
+    bStage.textContent = "ЭТАП: НАСТРОЙКА → В ТЕСТ";
+    bStage.className = "green";
+    hint.textContent = "Этап 1: Настрой ленты и туннель, затем жми «В ТЕСТ».";
   }
 }
 
-document.getElementById('btnMode').onclick = function() {
-  mode = (mode + 1) % 3;
-  var mList = new Array(
-    { t: '1. Дуга (Изгиб)', cls: 'btn b-main' },
-    { t: '2. Разрыв / Коготь', cls: 'btn b-cut' },
-    { t: '3. Позиция / Косынка', cls: 'btn b-pos' }
-  );
-  this.textContent = mList[mode].t;
-  this.className = mList[mode].cls;
-  refreshSubButtons();
+document.getElementById("bStage").onclick = function() { state.inTest = !state.inTest; updateStageUI(); };
+document.getElementById("bBg").onclick = function() {
+  state.bgIndex = (state.bgIndex + 1) % BACKGROUNDS.length;
+  this.textContent = "Фон: " + BACKGROUNDS[state.bgIndex].name;
+  draw();
 };
-
-document.getElementById('btnSub1').onclick = function() {
-  if (mode === 0) rdI = (rdI + 1) % radii.length;
-  else if (mode === 1) cutMode = (cutMode + 1) % 3;
-  else layerMode = (layerMode === 1) ? 0 : 1;
-  refreshSubButtons();
+document.getElementById("bSight").onclick = function() {
+  state.showSight = !state.showSight;
+  this.textContent = state.showSight ? "Прицел (Точка): ВКЛ" : "Прицел (Точка): ВЫКЛ";
+  this.className = state.showSight ? "active" : "";
+  draw();
 };
-
-document.getElementById('btnSub2').onclick = function() {
-  if (mode === 0) shI = (shI + 1) % shapes.length;
-  else if (mode === 1) tipMode = (tipMode + 1) % 2;
-  else {
-    pushHist();
-    var ci = cyclePal.indexOf(list[selIdx].col);
-    list[selIdx].col = cyclePal[(ci + 1) % cyclePal.length];
-    stripeColors[selIdx] = list[selIdx].col;
-    document.getElementById('stPick').value = list[selIdx].col;
-    draw();
-  }
-  refreshSubButtons();
-};
-
-document.getElementById('rngW').oninput = function() {
-  stripeW = parseInt(this.value, 10);
-  document.getElementById('lblW').textContent = stripeW + ' px';
-  updateLayoutOnly();
+document.getElementById("bGhost").onclick = function() {
+  state.showGhost = !state.showGhost;
+  this.textContent = state.showGhost ? "Слепок старта: ВКЛ" : "Слепок старта: ВЫКЛ";
+  this.className = state.showGhost ? "active" : "";
   draw();
 };
 
-document.getElementById('rngGap').oninput = function() {
-  spreadPct = parseInt(this.value, 10);
-  document.getElementById('lblGap').textContent = spreadPct + ' %';
-  updateLayoutOnly();
-  draw();
+function switchTool(toolName) {
+  state.tool = toolName;
+  document.getElementById("tCut").className = toolName === "cut" ? "cut-active" : "";
+  document.getElementById("tBend").className = toolName === "bend" ? "active" : "";
+  document.getElementById("tColor").className = toolName === "color" ? "active" : "";
+  document.getElementById("cutControls").style.display = toolName === "cut" ? "block" : "none";
+  document.getElementById("bendControls").style.display = toolName === "bend" ? "block" : "none";
+}
+
+document.getElementById("tCut").onclick = function() { switchTool("cut"); };
+document.getElementById("tBend").onclick = function() { switchTool("bend"); };
+document.getElementById("tColor").onclick = function() { switchTool("color"); };
+
+document.getElementById("sCutEdge").oninput = function() {
+  if (!state.activeTarget) return;
+  const mainLen = state.vertical ? H : W;
+  const val = (+this.value / 1000) * mainLen;
+  const cut = state.activeTarget.cut;
+  if (state.activeTarget.endSide === "top") cut.start = Math.min(val, cut.end - 6);
+  else cut.end = Math.max(val, cut.start + 6);
+  syncToolSliders(); draw();
+};
+document.getElementById("sCutSize").oninput = function() {
+  if (!state.activeTarget) return;
+  const mainLen = state.vertical ? H : W;
+  const size = +this.value;
+  const cut = state.activeTarget.cut;
+  if (state.activeTarget.endSide === "top") cut.start = Math.max(0, cut.end - size);
+  else cut.end = Math.min(mainLen, cut.start + size);
+  syncToolSliders(); draw();
+};
+document.getElementById("sBendRad").oninput = function() {
+  if (state.activeNode) { state.activeNode.rad = +this.value; draw(); }
+};
+document.getElementById("sBendShift").oninput = function() {
+  if (state.activeNode) { state.activeNode.shift = +this.value; draw(); }
 };
 
-document.getElementById('btnBg').onclick = function() {
-  bgI = (bgI + 1) % bgs.length;
-  bgCol = bgs[bgI].v;
-  this.textContent = bgs[bgI].n;
-  document.getElementById('bgPick').value = bgCol;
-  draw();
+document.getElementById("mQuick").onclick = function() {
+  state.mode = "quick"; this.className = "active"; document.getElementById("mPro").className = "";
+  document.getElementById("quickActions").style.display = "flex";
+  document.getElementById("proActions").style.display = "none";
+};
+document.getElementById("mPro").onclick = function() {
+  state.mode = "pro"; this.className = "active"; document.getElementById("mQuick").className = "";
+  document.getElementById("quickActions").style.display = "none";
+  document.getElementById("proActions").style.display = "flex";
 };
 
-document.getElementById('bgPick').oninput = function() {
-  bgCol = this.value;
-  document.getElementById('btnBg').textContent = 'Фон: Свой';
-  draw();
+document.getElementById("sThick").oninput = function() { state.thick = +this.value; draw(); };
+document.getElementById("sGap").oninput = function() { state.gap = +this.value; draw(); };
+document.getElementById("sShift").oninput = function() { state.groupShift = +this.value; draw(); };
+document.getElementById("bOrient").onclick = function() {
+  state.vertical = !state.vertical;
+  this.textContent = state.vertical ? "Ось: ВЕРТИКАЛЬ" : "Ось: ГОРИЗОНТ";
+  syncToolSliders(); draw();
 };
-
-document.getElementById('stPick').oninput = function() {
-  pushHist();
-  list[selIdx].col = this.value;
-  stripeColors[selIdx] = this.value;
-  draw();
-};
-
-document.getElementById('btnTime').onclick = function() {
-  tmI = (tmI + 1) % times.length;
-  this.textContent = 'Свет: ' + times[tmI];
-};
-
-document.getElementById('btnCenter').onclick = function() {
-  showCenter = !showCenter;
-  this.textContent = showCenter ? 'Прицел: Точка' : 'Прицел: Выкл';
-  draw();
-};
-
-document.getElementById('btnAxis').onclick = function() {
-  axis = (axis === 'v') ? 'h' : 'v';
-  buildStripes(true);
-  draw();
-  toast(axis === 'v' ? 'Ось: Вертикаль' : 'Ось: Горизонт');
-};
-
-document.getElementById('btnUndo').onclick = function() {
-  if (!hist.length) { toast('Нет шагов для отката'); return; }
-  list = JSON.parse(hist.pop());
-  draw();
-  toast('Откат выполнен');
-};
-
-document.getElementById('btnAnchor').onclick = function() {
-  if (!anchorLayer) { toast('Сначала сохраните шаблон с якорным разрывом'); return; }
-  showAnchor = !showAnchor;
-  this.textContent = showAnchor ? '🎯 Якорь: Виден' : '🎯 Якорь: Скрыт';
-  draw();
-};
-
-document.getElementById('btnVisor').onclick = function() {
-  visorLayers.push(JSON.parse(JSON.stringify(list)));
-  hist = new Array();
-  buildStripes(true);
-  draw();
-  toast('Укус в Визоре (' + visorLayers.length + ') — поле обнулено');
-};
-
-document.getElementById('btnReset').onclick = function() {
-  pushHist();
-  buildStripes(true);
-  draw();
-  toast('Ленты выровнены');
-};
-
-document.getElementById('btnTplSave').onclick = function() {
-  var tpl = {
-    suite: ROTEYE_ORIGIN.suite,
-    bgCol: bgCol,
-    stripeW: stripeW,
-    spreadPct: spreadPct,
-    axis: axis,
-    colors: stripeColors.slice(),
-    anchor: JSON.parse(JSON.stringify(list))
-  };
-  anchorLayer = tpl.anchor;
-  try { localStorage.setItem('ROTEYE_T1_TPL', JSON.stringify(tpl)); } catch (e) {}
-  var a = document.createElement('a');
-  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(tpl));
-  a.download = 'ROTEYE_T1_TEMPLATE.json';
-  a.click();
-  toast('Персональный шаблон и якорь сохранены');
-};
-
-document.getElementById('btnTplLoad').onclick = function() {
-  document.getElementById('tplFile').click();
-};
-
-document.getElementById('tplFile').onchange = function(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-  var r = new FileReader();
-  r.onload = function(ev) {
-    try {
-      localStorage.setItem('ROTEYE_T1_TPL', ev.target.result);
-      loadDefaultTemplate();
-      buildStripes(true);
-      document.getElementById('rngW').value = stripeW;
-      document.getElementById('lblW').textContent = stripeW + ' px';
-      document.getElementById('rngGap').value = spreadPct;
-      document.getElementById('lblGap').textContent = spreadPct + ' %';
-      draw();
-      toast('Шаблон загружен');
-    } catch (err) { toast('Ошибка файла шаблона'); }
-  };
-  r.readAsText(f);
-};
-
-document.getElementById('btnAI').onclick = function() {
-  var guide = 'ROTEYE FIELD SUITE v2.4 — Test 1 v8.2 (@Roteye / S.O. Mostovshchikov, MIT). ' +
-    'Правила: 1) Свободный прицел — на чистом экране найдите свой привычный якорный разрыв/излом на ленте и удерживайте его взглядом. ' +
-    '2) 1 замер = 1 укус: зафиксируйте одно искажение, нажмите "В Визор + 0" для переноса в слой памяти и обнуления лент. ' +
-    '3) Учитывайте время суток (Утро / День / Сумерки / Ночь).';
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(guide).then(function() { toast('Паспорт для ИИ скопирован'); });
-  } else {
-    toast('Паспорт готов в ROTEYE_ORIGIN');
+document.getElementById("bUndo").onclick = function() {
+  if (state.history.length > 0) {
+    const snap = JSON.parse(state.history.pop());
+    state.stripes = snap.stripes;
+    state.drawOrder = snap.drawOrder;
+    state.activeTarget = null; state.activeNode = null;
+    syncToolSliders(); draw();
   }
 };
-
-document.getElementById('btnSave').onclick = function() {
-  var out = document.createElement('canvas');
-  out.width = W;
-  out.height = H;
-  var octx = out.getContext('2d');
-  octx.imageSmoothingEnabled = false;
-  octx.drawImage(c, 0, 0);
-  var tag = getLightTag();
-  var now = new Date();
-  var stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  octx.fillStyle = 'rgba(128,128,128,0.65)';
-  octx.font = '12px sans-serif';
-  octx.fillText('ROTEYE FIELD SUITE | @Roteye (S.O. Mostovshchikov) | ' + tag + ' | ' + stamp, 14, H - 14);
-  var link = document.createElement('a');
-  link.download = 'ROTEYE_T1_' + axis.toUpperCase() + '_' + tag + '_' + stamp + '.png';
-  link.href = out.toDataURL('image/png');
-  link.click();
-  toast('Снимок сохранён (' + tag + ')');
-};
-
-var hud = document.getElementById('hud');
-var dragBar = document.getElementById('dragBar');
-var dragOn = false, dx0 = 0, dy0 = 0;
-
-dragBar.onpointerdown = function(e) {
-  if (e.target.tagName === 'BUTTON') return;
-  dragOn = true;
-  var rect = hud.getBoundingClientRect();
-  dx0 = e.clientX - rect.left;
-  dy0 = e.clientY - rect.top;
-  dragBar.setPointerCapture(e.pointerId);
-};
-
-dragBar.onpointermove = function(e) {
-  if (!dragOn) return;
-  var nx = Math.max(4, Math.min(window.innerWidth - hud.offsetWidth - 4, e.clientX - dx0));
-  var ny = Math.max(4, Math.min(window.innerHeight - hud.offsetHeight - 4, e.clientY - dy0));
-  hud.style.left = nx + 'px';
-  hud.style.top = ny + 'px';
-};
-
-dragBar.onpointerup = function() { dragOn = false; };
-
-document.getElementById('btnMin').onclick = function() {
-  hud.classList.toggle('min');
-  this.textContent = hud.classList.contains('min') ? '+' : '—';
-};
-
-window.onresize = function() {
-  buildStripes(true);
+document.getElementById("bVisor").onclick = function() {
+  for (let k = 0; k < state.drawOrder.length; k++) {
+    const i = state.drawOrder[k];
+    const st = state.stripes[i];
+    if (st.cuts.length > 0 || st.nodes.length > 0) {
+      state.visor.push({ stripe: JSON.parse(JSON.stringify(st)), basePos: getStripeBase(i) });
+    }
+  }
+  const keepColors = state.stripes.map(function(s) { return s.colorIdx; });
+  initStripes();
+  for (let i = 0; i < state.stripes.length; i++) state.stripes[i].colorIdx = keepColors[i];
   draw();
 };
+document.getElementById("bCheck").onclick = function() {
+  let changes = 0;
+  for (let i = 0; i < state.stripes.length; i++) changes += state.stripes[i].cuts.length + state.stripes[i].nodes.length;
+  const box = document.getElementById("verdictBox");
+  document.getElementById("verdictTitle").textContent = changes === 0 ? "ГЕОМЕТРИЯ В НОРМЕ" : "ЗАФИКСИРОВАН СДВИГ (" + changes + ")";
+  document.getElementById("verdictText").textContent = changes === 0 ? "Разрывов и изгибов не отмечено." : "Отмечены искажения. Сохрани PNG или перейди в «Визор Профи».";
+  box.style.display = "block";
+};
+document.getElementById("vClose").onclick = function() { document.getElementById("verdictBox").style.display = "none"; };
+document.getElementById("vToPro").onclick = function() { document.getElementById("verdictBox").style.display = "none"; document.getElementById("mPro").click(); };
+document.getElementById("bReset").onclick = function() {
+  state.visor = new Array();
+  state.history = new Array();
+  state.thick = 44;
+  state.gap = 24;
+  state.groupShift = 0;
+  state.vertical = true;
+  document.getElementById("sThick").value = 44;
+  document.getElementById("sGap").value = 24;
+  document.getElementById("sShift").value = 0;
+  document.getElementById("bOrient").textContent = "Ось: ВЕРТИКАЛЬ";
+  initStripes();
+  draw();
+};
+document.getElementById("bHome").onclick = function() { window.location.href = "index.html"; };
+document.getElementById("bSave").onclick = function() {
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
+  const a = document.createElement("a");
+  a.download = "ROTEYE_T1_V12_1_" + stamp + ".png";
+  a.href = cv.toDataURL("image/png"); a.click();
+};
 
-loadDefaultTemplate();
-buildStripes(true);
-document.getElementById('rngW').value = stripeW;
-document.getElementById('lblW').textContent = stripeW + ' px';
-document.getElementById('rngGap').value = spreadPct;
-document.getElementById('lblGap').textContent = spreadPct + ' %';
-draw();
+initStripes();
+updateStageUI();
+resize();
+</script>
+<div id="lensCapOverlay" style="position:fixed;inset:0;background:#000000;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Segoe UI',Tahoma,sans-serif;">
+  <div style="max-width:560px;border:2px solid #ff0000;background:#080808;padding:24px;color:#e6e6e6;">
+    <div style="display:inline-block;background:#ff0000;color:#000000;font-weight:700;font-size:12px;padding:2px 8px;margin-bottom:10px;">ROTEYE T1 v12.2 • КРЫШКА ОБЪЕКТИВА</div>
+    <h2 style="font-size:20px;color:#ffffff;margin:0 0 10px 0;">Тест 1: Матрица полос и центральный туннель</h2>
+    <p style="font-size:14px;color:#cccccc;line-height:1.5;margin:0 0 14px 0;">
+      Прибор готов к работе в режиме чистого спектра («цвет на цвет»). После снятия крышки удерживайте взгляд на <strong>чёрном туннельном просвете</strong> между двух красных полос и фиксируйте искажения боковым полем.
+    </p>
+    <div style="border-left:3px solid #00ff00;padding:8px 12px;background:#0d0d0d;font-size:13px;color:#bbbbbb;margin-bottom:18px;">
+      <strong>Памятка стенда:</strong> 1 замер = 1 укус • «Сдвиг группы» • «Слепок старта» • Визор.<br>
+      <em>Инженерно-графический инструмент (не медицинское изделие).</em>
+    </div>
+    <button id="btnOpenLensCap" type="button" style="width:100%;padding:14px;background:#000000;color:#00ff00;border:2px solid #00ff00;font-size:15px;font-weight:700;cursor:pointer;">
+      ▶ ПУСК / СНЯТЬ КРЫШКУ ОБЪЕКТИВА
+    </button>
+  </div>
+</div>
+<script>
+(function() {
+  document.title = "ROTEYE T1 v12.2 — Туннель, Адаптивный Захват и Слепок";
+  var allEls = document.querySelectorAll("div, span, h1, h2, title");
+  for (var k = 0; k < allEls.length; k++) {
+    var el = allEls.item(k);
+    if (el && el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
+      if (el.textContent.indexOf("v12.1") !== -1) {
+        el.textContent = el.textContent.replace("v12.1", "v12.2");
+      }
+    }
+  }
+  var btnCap = document.getElementById("btnOpenLensCap");
+  var capBox = document.getElementById("lensCapOverlay");
+  if (btnCap && capBox) {
+    btnCap.onclick = function() {
+      capBox.style.display = "none";
+    };
+  }
+  document.addEventListener("click", function(ev) {
+    var t = ev.target;
+    if (t && t.tagName === "A" && t.download && t.download.indexOf("ROTEYE_T1_V12_1_") === 0) {
+      t.download = t.download.replace("ROTEYE_T1_V12_1_", "ROTEYE_T1_V12_2_");
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
