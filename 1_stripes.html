@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="author" content="Mostovshchikov Sergey Olegovich (@Roteye) & AI Co-Architect">
+<meta name="author" content="Mostovshchikov Sergey Olegovich (@Roteye) &amp; AI Co-Architect">
 <meta name="rotesig" content="ROTEYE_ORIGIN_4408838_MIT">
-<title>ROTEYE T1 v12.1 — Туннель, Адаптивный Захват и Слепок</title>
+<title>ROTEYE T1 v12.3 — Туннель, Шарик-прицел и Таймер</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 html, body { background: #000000; color: #FFFFFF; font-family: Arial, sans-serif; overflow: hidden; touch-action: none; }
-canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+canvas { display: block; width: 100vw; height: 100vh; cursor: none; touch-action: none; }
 #panel {
-  position: fixed; bottom: 12px; left: 12px; width: 375px; max-width: calc(100vw - 24px);
-  background: #0D0D0D; border: 2px solid #FF2A2A; z-index: 100; touch-action: none;
+  position: fixed; bottom: 12px; left: 12px; width: 385px; max-width: calc(100vw - 24px);
+  background: #0D0D0D; border: 2px solid #FF2A2A; z-index: 100; touch-action: none; cursor: default;
 }
 #dragHandle {
   background: #FF2A2A; color: #FFFFFF; padding: 8px 10px;
@@ -23,7 +23,7 @@ canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; touch-a
   background: #000000; color: #FFFFFF; border: 1px solid #FFFFFF;
   padding: 2px 10px; cursor: pointer; font-weight: bold; font-size: 14px;
 }
-#panelBody { padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+#panelBody { padding: 9px; display: flex; flex-direction: column; gap: 6px; max-height: 86vh; overflow-y: auto; }
 .hint {
   background: #1A1500; border: 1px solid #FFD600; color: #FFD600;
   padding: 5px 6px; font-size: 11px; line-height: 1.3;
@@ -42,13 +42,13 @@ button:disabled { opacity: 0.35; cursor: not-allowed; }
   display: flex; justify-content: space-between; align-items: center;
   font-size: 11px; color: #DDDDDD;
 }
-input[type="range"] { width: 175px; accent-color: #FF2A2A; }
+input[type="range"] { width: 170px; accent-color: #FF2A2A; cursor: pointer; }
 input[type="range"]:disabled { opacity: 0.35; }
 #verdictBox {
   display: none; position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%); width: 420px; max-width: 92vw;
   background: #000000; border: 4px solid #FFD600; padding: 22px;
-  z-index: 200; text-align: center;
+  z-index: 200; text-align: center; cursor: default;
 }
 #verdictTitle { font-size: 22px; color: #FFD600; margin-bottom: 10px; }
 #verdictText { font-size: 15px; color: #FFFFFF; margin-bottom: 18px; line-height: 1.4; }
@@ -59,7 +59,7 @@ input[type="range"]:disabled { opacity: 0.35; }
 
 <div id="panel">
   <div id="dragHandle">
-    <span>☰ ROTEYE T1 v12.1 (ТУННЕЛЬ И СЛЕПОК)</span>
+    <span>☰ ROTEYE T1 v12.3 (ШАРИК И ТАЙМЕР)</span>
     <button id="toggleBtn" type="button">_</button>
   </div>
   <div id="panelBody">
@@ -68,11 +68,17 @@ input[type="range"]:disabled { opacity: 0.35; }
       <button id="bStage" class="green" type="button">ЭТАП: НАСТРОЙКА → В ТЕСТ</button>
     </div>
     <div class="row">
+      <button id="bTimerToggle" type="button">Таймер теста: ВЫКЛ</button>
+      <button id="bBallToggle" class="active" type="button">Шарик-курсор: ВКЛ</button>
+    </div>
+    <div class="slider-row"><span>Время теста: <strong id="lblTimerSec">30</strong> сек</span><input id="sTimerSec" type="range" min="10" max="60" step="5" value="30"></div>
+    <div class="slider-row"><span>Размер шарика (колёсико): <strong id="lblBallRad">18</strong></span><input id="sBallRad" type="range" min="6" max="48" value="18"></div>
+    <div class="row">
       <button id="bBg" type="button">Фон: ЧЁРНЫЙ</button>
       <button id="bOrient" type="button">Ось: ВЕРТИКАЛЬ</button>
     </div>
     <div class="row">
-      <button id="bSight" type="button">Прицел (Точка): ВЫКЛ</button>
+      <button id="bSight" type="button">Прицел (Центр): ВЫКЛ</button>
       <button id="bGhost" type="button">Слепок старта: ВЫКЛ</button>
     </div>
     <div class="slider-row"><span>Толщина лент</span><input id="sThick" type="range" min="12" max="120" value="44"></div>
@@ -109,7 +115,6 @@ input[type="range"]:disabled { opacity: 0.35; }
     </div>
   </div>
 </div>
-
 <div id="verdictBox">
   <div id="verdictTitle">РЕЗУЛЬТАТ</div>
   <div id="verdictText"></div>
@@ -118,6 +123,24 @@ input[type="range"]:disabled { opacity: 0.35; }
     <button id="vToPro" class="active" type="button">ИДЁМ ДАЛЬШЕ (В ВИЗОР)</button>
   </div>
 </div>
+
+<div id="lensCapOverlay" style="position:fixed;inset:0;background:#000000;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Segoe UI',Tahoma,sans-serif;cursor:default;">
+  <div style="max-width:560px;border:2px solid #ff0000;background:#080808;padding:24px;color:#e6e6e6;">
+    <div id="capBadge" style="display:inline-block;background:#ff0000;color:#000000;font-weight:700;font-size:12px;padding:2px 8px;margin-bottom:10px;">ROTEYE T1 v12.3 • КРЫШКА ОБЪЕКТИВА</div>
+    <h2 id="capTitle" style="font-size:20px;color:#ffffff;margin:0 0 10px 0;">Тест 1: Матрица полос и центральный туннель</h2>
+    <p id="capDesc" style="font-size:14px;color:#cccccc;line-height:1.5;margin:0 0 14px 0;">
+      Прибор готов к работе в режиме чистого спектра («цвет на цвет»). После снятия крышки удерживайте взгляд на <strong>чёрном туннельном просвете</strong> между двух красных полос. Колёсико мыши меняет размер салатового шарика-прицела, нажатие на колёсико — скрывает или возвращает его.
+    </p>
+    <div style="border-left:3px solid #00ff00;padding:8px 12px;background:#0d0d0d;font-size:13px;color:#bbbbbb;margin-bottom:18px;">
+      <strong>Памятка стенда:</strong> 1 замер = 1 укус • «Сдвиг группы» • «Слепок старта» • Визор.<br>
+      <em>Инженерно-графический инструмент (не медицинское изделие).</em>
+    </div>
+    <button id="btnOpenLensCap" type="button" style="width:100%;padding:14px;background:#000000;color:#00ff00;border:2px solid #00ff00;font-size:15px;font-weight:700;cursor:pointer;">
+      ▶ ПУСК / СНЯТЬ КРЫШКУ ОБЪЕКТИВА
+    </button>
+  </div>
+</div>
+
 <script>
 const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
@@ -135,6 +158,13 @@ const BACKGROUNDS = new Array(
 
 let state = {
   inTest: false,
+  timerEnabled: false,
+  timerSec: 30,
+  ballEnabled: true,
+  ballRadius: 18,
+  mouseX: -100,
+  mouseY: -100,
+  mouseOnCanvas: false,
   bgIndex: 0,
   showSight: false,
   showGhost: false,
@@ -152,6 +182,30 @@ let state = {
   visor: new Array(),
   history: new Array()
 };
+
+let testTimeoutId = null;
+
+function stopTestTimer() {
+  if (testTimeoutId !== null) {
+    clearTimeout(testTimeoutId);
+    testTimeoutId = null;
+  }
+}
+
+function startTestTimerIfNeeded() {
+  stopTestTimer();
+  if (state.inTest && state.timerEnabled) {
+    testTimeoutId = setTimeout(function() {
+      state.inTest = false;
+      updateStageUI();
+      document.getElementById("capBadge").textContent = "ROTEYE T1 v12.3 • ТАЙМЕР ЗАВЕРШЁН (" + state.timerSec + " СЕК)";
+      document.getElementById("capTitle").textContent = "Время сессии замера истекло";
+      document.getElementById("capDesc").textContent = "Экспозиция автоматически остановлена по таймеру (" + state.timerSec + " сек). Все отмеченные на лентах искажения сохранены. Нажмите кнопку ниже, чтобы снять крышку и посмотреть или сохранить результат.";
+      document.getElementById("btnOpenLensCap").textContent = "▶ СНЯТЬ КРЫШКУ И ПОСМОТРЕТЬ ЗАМЕР";
+      document.getElementById("lensCapOverlay").style.display = "flex";
+    }, state.timerSec * 1000);
+  }
+}
 
 function initStripes() {
   state.stripes = new Array();
@@ -184,7 +238,6 @@ function resize() {
   draw();
 }
 window.addEventListener("resize", resize);
-
 const panel = document.getElementById("panel");
 const dragHandle = document.getElementById("dragHandle");
 const toggleBtn = document.getElementById("toggleBtn");
@@ -219,13 +272,13 @@ window.addEventListener("mouseup", function() { isDraggingPanel = false; });
 
 dragHandle.addEventListener("touchstart", function(e) {
   if (e.target === toggleBtn) return;
-  const t = e.touches[0];
+  const t = e.touches.item(0);
   startPanelDrag(t.clientX, t.clientY);
 }, { passive: false });
 window.addEventListener("touchmove", function(e) {
   if (!isDraggingPanel) return;
   e.preventDefault();
-  const t = e.touches[0];
+  const t = e.touches.item(0);
   movePanelDrag(t.clientX, t.clientY);
 }, { passive: false });
 window.addEventListener("touchend", function() { isDraggingPanel = false; });
@@ -274,11 +327,10 @@ function getSegments(st, mainLen) {
   return segs;
 }
 
-function getEdgeOffsets(st, p, segStart, segEnd) {
+function getEdgeOffsets(st, p) {
   let off1 = 0, off2 = 0;
   for (let k = 0; k < st.nodes.length; k++) {
     const nd = st.nodes[k];
-    if (nd.pos < segStart || nd.pos > segEnd) continue;
     const dist = Math.abs(p - nd.pos);
     if (dist < nd.rad) {
       const w = Math.cos((dist / nd.rad) * (Math.PI / 2));
@@ -294,17 +346,23 @@ function getEdgeOffsets(st, p, segStart, segEnd) {
 function getAdaptiveHitZone(cx, cy) {
   const cross = state.vertical ? cx : cy;
   const mainP = state.vertical ? cy : cx;
-  const outerPad = Math.min(14, Math.max(3, state.gap * 0.4));
+  const outerPad = Math.min(16, Math.max(4, state.gap * 0.45));
   let bestIdx = -1;
   let bestDist = 99999;
 
   for (let k = state.drawOrder.length - 1; k >= 0; k--) {
     const i = state.drawOrder[k];
     const b = getStripeBase(i);
-    if (cross >= b - outerPad && cross <= b + state.thick + outerPad) {
-      const center = b + state.thick * 0.5;
+    const offs = getEdgeOffsets(state.stripes[i], mainP);
+    const leftEdge = b + offs[0];
+    const rightEdge = b + state.thick + offs[1];
+    const minE = Math.min(leftEdge, rightEdge);
+    const maxE = Math.max(leftEdge, rightEdge);
+
+    if (cross >= minE - outerPad && cross <= maxE + outerPad) {
+      const center = (minE + maxE) * 0.5;
       const dist = Math.abs(cross - center);
-      if (cross >= b && cross <= b + state.thick) {
+      if (cross >= minE && cross <= maxE) {
         bestIdx = i;
         break;
       }
@@ -317,13 +375,18 @@ function getAdaptiveHitZone(cx, cy) {
   if (bestIdx === -1) return null;
 
   const basePos = getStripeBase(bestIdx);
-  const rel = (cross - basePos) / state.thick;
+  const offs = getEdgeOffsets(state.stripes[bestIdx], mainP);
+  const leftEdge = basePos + offs[0];
+  const rightEdge = basePos + state.thick + offs[1];
+  const span = Math.max(1, rightEdge - leftEdge);
+  const rel = (cross - leftEdge) / span;
   let side = "both";
   if (rel <= 0.36) side = "left";
   else if (rel >= 0.64) side = "right";
 
-  return { idx: bestIdx, side: side, mainP: mainP, crossP: cross, basePos: basePos };
+  return { idx: bestIdx, side: side, mainP: mainP, crossP: cross, basePos: basePos, leftEdge: leftEdge, rightEdge: rightEdge };
 }
+
 function drawStripe(st, basePos, isVisor) {
   const mainLen = state.vertical ? H : W;
   const segs = getSegments(st, mainLen);
@@ -340,7 +403,7 @@ function drawStripe(st, basePos, isVisor) {
     const pEnd = segs[s][1];
     ctx.beginPath();
     for (let p = pStart; p <= pEnd; p += step) {
-      const offs = getEdgeOffsets(st, p, pStart, pEnd);
+      const offs = getEdgeOffsets(st, p);
       const x1 = basePos + offs[0];
       if (state.vertical) {
         if (p === pStart) ctx.moveTo(x1, p);
@@ -351,7 +414,7 @@ function drawStripe(st, basePos, isVisor) {
       }
     }
     for (let p = pEnd; p >= pStart; p -= step) {
-      const offs = getEdgeOffsets(st, p, pStart, pEnd);
+      const offs = getEdgeOffsets(st, p);
       const x2 = basePos + state.thick + offs[1];
       if (state.vertical) ctx.lineTo(x2, p);
       else ctx.lineTo(p, x2);
@@ -362,7 +425,6 @@ function drawStripe(st, basePos, isVisor) {
   }
   ctx.setLineDash(new Array());
 }
-
 function drawHoverGuide() {
   if (!state.hoverHint || drag) return;
   const h = state.hoverHint;
@@ -376,8 +438,8 @@ function drawHoverGuide() {
   ctx.lineWidth = 3;
 
   if (state.tool === "cut") {
-    const x1 = h.basePos - 4;
-    const x2 = h.basePos + state.thick + 4;
+    const x1 = h.leftEdge - 4;
+    const x2 = h.rightEdge + 4;
     ctx.beginPath();
     if (state.vertical) {
       ctx.moveTo(x1, h.mainP); ctx.lineTo(x2, h.mainP);
@@ -389,7 +451,7 @@ function drawHoverGuide() {
     const drawEdge = function(isLeft) {
       ctx.beginPath();
       for (let p = p1; p <= p2; p += 4) {
-        const offs = getEdgeOffsets(st, p, 0, mainLen);
+        const offs = getEdgeOffsets(st, p);
         const pos = isLeft ? (h.basePos + offs[0] - 2) : (h.basePos + state.thick + offs[1] + 2);
         if (state.vertical) {
           if (p === p1) ctx.moveTo(pos, p); else ctx.lineTo(pos, p);
@@ -438,6 +500,30 @@ function drawSight() {
   ctx.restore();
 }
 
+function drawBallCursor() {
+  if (!state.mouseOnCanvas) return;
+  ctx.save();
+  if (state.ballEnabled) {
+    ctx.beginPath();
+    ctx.arc(state.mouseX, state.mouseY, state.ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = "#00FF44";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#000000";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(state.mouseX, state.mouseY, 2, 0, Math.PI * 2);
+    ctx.fillStyle = "#000000";
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(state.mouseX, state.mouseY, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function draw() {
   ctx.fillStyle = BACKGROUNDS[state.bgIndex].hex;
   ctx.fillRect(0, 0, W, H);
@@ -453,6 +539,7 @@ function draw() {
   drawGhost();
   drawHoverGuide();
   drawSight();
+  drawBallCursor();
 }
 
 let drag = null;
@@ -558,33 +645,63 @@ function handlePointerMove(cx, cy) {
   draw();
 }
 
+function updateBallUI() {
+  const btn = document.getElementById("bBallToggle");
+  btn.textContent = state.ballEnabled ? "Шарик-курсор: ВКЛ" : "Шарик-курсор: ВЫКЛ";
+  btn.className = state.ballEnabled ? "active" : "";
+  document.getElementById("lblBallRad").textContent = state.ballRadius;
+  document.getElementById("sBallRad").value = state.ballRadius;
+}
+
 cv.addEventListener("contextmenu", function(e) { e.preventDefault(); });
 cv.addEventListener("mousedown", function(e) {
+  if (e.button === 1) {
+    e.preventDefault();
+    state.ballEnabled = !state.ballEnabled;
+    updateBallUI();
+    draw();
+    return;
+  }
   if (e.button !== 0) return;
   handlePointerDown(e.clientX, e.clientY, false);
 });
-window.addEventListener("mousemove", function(e) {
+cv.addEventListener("wheel", function(e) {
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 3 : -3;
+  state.ballRadius = Math.max(6, Math.min(48, state.ballRadius + delta));
+  if (!state.ballEnabled) state.ballEnabled = true;
+  updateBallUI();
+  draw();
+}, { passive: false });
+
+cv.addEventListener("mousemove", function(e) {
+  state.mouseX = e.clientX;
+  state.mouseY = e.clientY;
+  state.mouseOnCanvas = true;
   if (drag) {
     handlePointerMove(e.clientX, e.clientY);
   } else {
-    const nextHint = getAdaptiveHitZone(e.clientX, e.clientY);
-    state.hoverHint = nextHint;
+    state.hoverHint = getAdaptiveHitZone(e.clientX, e.clientY);
     draw();
   }
 });
 window.addEventListener("mouseup", function() { drag = null; });
-cv.addEventListener("mouseleave", function() { state.hoverHint = null; draw(); });
+cv.addEventListener("mouseleave", function() {
+  state.hoverHint = null;
+  state.mouseOnCanvas = false;
+  draw();
+});
 
 cv.addEventListener("touchstart", function(e) {
   if (e.touches.length !== 1) return;
   e.preventDefault();
-  const t = e.touches[0];
+  const t = e.touches.item(0);
   handlePointerDown(t.clientX, t.clientY, true);
 }, { passive: false });
 window.addEventListener("touchmove", function(e) {
   if (!drag || e.touches.length !== 1) return;
   e.preventDefault();
-  const t = e.touches[0];
+  const t = e.touches.item(0);
   handlePointerMove(t.clientX, t.clientY);
 }, { passive: false });
 window.addEventListener("touchend", function() { drag = null; });
@@ -595,8 +712,10 @@ function updateStageUI() {
   if (state.inTest) {
     bStage.textContent = "ЭТАП: ИДЁТ ТЕСТ (НАЖМИ ДЛЯ НАСТРОЙКИ)";
     bStage.className = "cut-active";
-    hint.textContent = "Этап 2: Смотри в туннель. Пальцем или мышью делай разрыв / изгиб.";
+    hint.textContent = state.timerEnabled ? ("Этап 2: Идёт тест (таймер " + state.timerSec + " сек скрыт).") : "Этап 2: Смотри в туннель. Пальцем или мышью делай разрыв / изгиб.";
+    startTestTimerIfNeeded();
   } else {
+    stopTestTimer();
     bStage.textContent = "ЭТАП: НАСТРОЙКА → В ТЕСТ";
     bStage.className = "green";
     hint.textContent = "Этап 1: Настрой ленты и туннель, затем жми «В ТЕСТ».";
@@ -604,6 +723,27 @@ function updateStageUI() {
 }
 
 document.getElementById("bStage").onclick = function() { state.inTest = !state.inTest; updateStageUI(); };
+document.getElementById("bTimerToggle").onclick = function() {
+  state.timerEnabled = !state.timerEnabled;
+  this.textContent = state.timerEnabled ? "Таймер теста: ВКЛ" : "Таймер теста: ВЫКЛ";
+  this.className = state.timerEnabled ? "active" : "";
+  if (state.inTest) updateStageUI();
+};
+document.getElementById("sTimerSec").oninput = function() {
+  state.timerSec = +this.value;
+  document.getElementById("lblTimerSec").textContent = state.timerSec;
+  if (state.inTest && state.timerEnabled) startTestTimerIfNeeded();
+};
+document.getElementById("bBallToggle").onclick = function() {
+  state.ballEnabled = !state.ballEnabled;
+  updateBallUI();
+  draw();
+};
+document.getElementById("sBallRad").oninput = function() {
+  state.ballRadius = +this.value;
+  updateBallUI();
+  draw();
+};
 document.getElementById("bBg").onclick = function() {
   state.bgIndex = (state.bgIndex + 1) % BACKGROUNDS.length;
   this.textContent = "Фон: " + BACKGROUNDS[state.bgIndex].name;
@@ -611,7 +751,7 @@ document.getElementById("bBg").onclick = function() {
 };
 document.getElementById("bSight").onclick = function() {
   state.showSight = !state.showSight;
-  this.textContent = state.showSight ? "Прицел (Точка): ВКЛ" : "Прицел (Точка): ВЫКЛ";
+  this.textContent = state.showSight ? "Прицел (Центр): ВКЛ" : "Прицел (Центр): ВЫКЛ";
   this.className = state.showSight ? "active" : "";
   draw();
 };
@@ -712,6 +852,9 @@ document.getElementById("bCheck").onclick = function() {
 document.getElementById("vClose").onclick = function() { document.getElementById("verdictBox").style.display = "none"; };
 document.getElementById("vToPro").onclick = function() { document.getElementById("verdictBox").style.display = "none"; document.getElementById("mPro").click(); };
 document.getElementById("bReset").onclick = function() {
+  stopTestTimer();
+  state.inTest = false;
+  updateStageUI();
   state.visor = new Array();
   state.history = new Array();
   state.thick = 44;
@@ -729,56 +872,18 @@ document.getElementById("bHome").onclick = function() { window.location.href = "
 document.getElementById("bSave").onclick = function() {
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
   const a = document.createElement("a");
-  a.download = "ROTEYE_T1_V12_1_" + stamp + ".png";
+  a.download = "ROTEYE_T1_V12_3_" + stamp + ".png";
   a.href = cv.toDataURL("image/png"); a.click();
 };
 
+document.getElementById("btnOpenLensCap").onclick = function() {
+  document.getElementById("lensCapOverlay").style.display = "none";
+};
+
 initStripes();
+updateBallUI();
 updateStageUI();
 resize();
-</script>
-<div id="lensCapOverlay" style="position:fixed;inset:0;background:#000000;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Segoe UI',Tahoma,sans-serif;">
-  <div style="max-width:560px;border:2px solid #ff0000;background:#080808;padding:24px;color:#e6e6e6;">
-    <div style="display:inline-block;background:#ff0000;color:#000000;font-weight:700;font-size:12px;padding:2px 8px;margin-bottom:10px;">ROTEYE T1 v12.2 • КРЫШКА ОБЪЕКТИВА</div>
-    <h2 style="font-size:20px;color:#ffffff;margin:0 0 10px 0;">Тест 1: Матрица полос и центральный туннель</h2>
-    <p style="font-size:14px;color:#cccccc;line-height:1.5;margin:0 0 14px 0;">
-      Прибор готов к работе в режиме чистого спектра («цвет на цвет»). После снятия крышки удерживайте взгляд на <strong>чёрном туннельном просвете</strong> между двух красных полос и фиксируйте искажения боковым полем.
-    </p>
-    <div style="border-left:3px solid #00ff00;padding:8px 12px;background:#0d0d0d;font-size:13px;color:#bbbbbb;margin-bottom:18px;">
-      <strong>Памятка стенда:</strong> 1 замер = 1 укус • «Сдвиг группы» • «Слепок старта» • Визор.<br>
-      <em>Инженерно-графический инструмент (не медицинское изделие).</em>
-    </div>
-    <button id="btnOpenLensCap" type="button" style="width:100%;padding:14px;background:#000000;color:#00ff00;border:2px solid #00ff00;font-size:15px;font-weight:700;cursor:pointer;">
-      ▶ ПУСК / СНЯТЬ КРЫШКУ ОБЪЕКТИВА
-    </button>
-  </div>
-</div>
-<script>
-(function() {
-  document.title = "ROTEYE T1 v12.2 — Туннель, Адаптивный Захват и Слепок";
-  var allEls = document.querySelectorAll("div, span, h1, h2, title");
-  for (var k = 0; k < allEls.length; k++) {
-    var el = allEls.item(k);
-    if (el && el.childNodes.length === 1 && el.firstChild.nodeType === 3) {
-      if (el.textContent.indexOf("v12.1") !== -1) {
-        el.textContent = el.textContent.replace("v12.1", "v12.2");
-      }
-    }
-  }
-  var btnCap = document.getElementById("btnOpenLensCap");
-  var capBox = document.getElementById("lensCapOverlay");
-  if (btnCap && capBox) {
-    btnCap.onclick = function() {
-      capBox.style.display = "none";
-    };
-  }
-  document.addEventListener("click", function(ev) {
-    var t = ev.target;
-    if (t && t.tagName === "A" && t.download && t.download.indexOf("ROTEYE_T1_V12_1_") === 0) {
-      t.download = t.download.replace("ROTEYE_T1_V12_1_", "ROTEYE_T1_V12_2_");
-    }
-  }, true);
-})();
 </script>
 </body>
 </html>
