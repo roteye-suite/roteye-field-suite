@@ -3,199 +3,122 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Mostovshchikov Sergey Olegovich (@Roteye) &amp; AI Co-Architect">
+<meta name="rotesig" content="ROTEYE_ORIGIN_4408838_MIT">
 <title>ROTEYE FIELD SUITE v3.8 — Open-Field Spatial Calibration</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background-color: #000000;
-    color: #e2e8f0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.55;
-    padding: 20px;
-  }
-  .wrap { max-width: 980px; margin: 0 auto; }
-  .badge {
-    display: inline-block;
-    border: 1px solid #ef4444;
-    color: #ef4444;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 4px 10px;
-    margin-bottom: 12px;
-  }
-  h1 { font-size: 28px; color: #ffffff; margin-bottom: 8px; }
-  .sub { color: #94a3b8; font-size: 15px; margin-bottom: 18px; }
-  .legal-box {
-    border: 1px solid #334155;
-    background: #090d16;
-    padding: 14px 16px;
-    font-size: 13px;
-    color: #cbd5e1;
-    margin-bottom: 16px;
-  }
-  .legal-box strong { color: #ffffff; }
-  .warn {
-    border-left: 3px solid #f59e0b;
-    padding-left: 12px;
-    color: #fbbf24;
-    font-size: 13px;
-    margin-bottom: 22px;
-  }
-  .nav-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 28px;
-  }
-  .btn {
-    display: inline-block;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 13px;
-    padding: 10px 14px;
-    border: 1px solid #475569;
-    color: #ffffff;
-    background: #0f172a;
-    cursor: pointer;
-  }
-  .btn-red { border-color: #ef4444; background: #450a0a; color: #fecaca; }
-  .btn-green { border-color: #22c55e; background: #052e16; color: #bbf7d0; }
-  .btn-blue { border-color: #3b82f6; background: #172554; color: #bfdbfe; }
-</style>
-<style>
-  h2 {
-    font-size: 18px;
-    color: #ffffff;
-    border-bottom: 1px solid #1e293b;
-    padding-bottom: 6px;
-    margin: 26px 0 14px 0;
-  }
-  .proto-list { list-style: none; }
-  .proto-list li {
-    margin-bottom: 10px;
-    padding-left: 14px;
-    border-left: 2px solid #ef4444;
-    font-size: 14px;
-    color: #cbd5e1;
-  }
-  .proto-list strong { color: #ffffff; }
-  .pub-item {
-    background: #090d16;
-    border: 1px solid #1e293b;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    font-size: 14px;
-  }
-  .pub-item a { color: #38bdf8; text-decoration: none; font-weight: 600; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 14px;
-    margin-top: 12px;
-  }
-  .card {
-    border: 1px solid #334155;
-    background: #090d16;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .card-status { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
-  .st-active { color: #22c55e; }
-  .st-frozen { color: #f59e0b; }
-  .card h3 { font-size: 16px; color: #ffffff; margin-bottom: 8px; }
-  .card p { font-size: 13px; color: #94a3b8; margin-bottom: 14px; }
-  .card a { color: #38bdf8; text-decoration: none; font-weight: 700; font-size: 13px; }
-  footer {
-    margin-top: 36px;
-    padding-top: 16px;
-    border-top: 1px solid #1e293b;
-    font-size: 12px;
-    color: #64748b;
-  }
-  .modal {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.92);
-    padding: 20px;
-    overflow-y: auto;
-  }
-  .modal-box {
-    max-width: 760px;
-    margin: 20px auto;
-    background: #090d16;
-    border: 1px solid #38bdf8;
-    padding: 20px;
-  }
-  textarea {
-    width: 100%;
-    height: 240px;
-    background: #000000;
-    color: #22c55e;
-    border: 1px solid #334155;
-    padding: 10px;
-    font-family: monospace;
-    font-size: 12px;
-    margin: 12px 0;
-  }
+  body { background: #000000; color: #E5E7EB; font-family: Arial, sans-serif; line-height: 1.55; padding: 24px 16px 48px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { border-bottom: 1px solid #262626; padding-bottom: 18px; margin-bottom: 24px; }
+  h1 { color: #FFFFFF; font-size: 24px; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .sub { color: #9CA3AF; font-size: 14px; }
+  h2 { color: #FFFFFF; font-size: 18px; margin: 26px 0 12px; border-left: 3px solid #FF2A2A; padding-left: 10px; }
+  .links { list-style: none; background: #0A0A0A; border: 1px solid #222222; border-radius: 8px; padding: 14px 16px; }
+  .links li { margin-bottom: 8px; font-size: 14px; }
+  .links li:last-child { margin-bottom: 0; }
+  a { color: #60A5FA; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: #0A0A0A; border: 1px solid #262626; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; }
+  .b-act { background: #064E3B; color: #34D399; }
+  .b-add { background: #1E3A8A; color: #93C5FD; }
+  .b-frz { background: #27272A; color: #A1A1AA; }
+  .card h3 { color: #FFFFFF; font-size: 16px; margin-bottom: 8px; }
+  .card p { color: #D1D5DB; font-size: 13px; margin-bottom: 14px; }
+  .btn { display: inline-block; background: #18181B; border: 1px solid #3F3F46; color: #FFFFFF; font-size: 12px; font-weight: bold; padding: 8px 12px; border-radius: 6px; text-align: center; }
+  .btn:hover { background: #27272A; text-decoration: none; }
+  .dict { background: #0A0A0A; border: 1px solid #222222; border-radius: 8px; padding: 14px 16px; font-size: 13px; }
+  .dict dt { color: #34D399; font-weight: bold; margin-top: 8px; }
+  .dict dt:first-child { margin-top: 0; }
+  .dict dd { color: #D1D5DB; margin-left: 12px; }
+  .note { margin-top: 24px; padding: 12px 14px; background: #0D0D0D; border: 1px solid #262626; border-radius: 8px; font-size: 12px; color: #9CA3AF; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #262626; font-size: 12px; color: #6B7280; }
 </style>
 </head>
-    <div class="card">
-      <h2>Руководства и публикации автора (@Roteye)</h2>
-      <ul class="pub-list">
-        <li>
-          <strong>Часть 1. Обзор комплекса и 3D-кинематики:</strong>
-          <a href="https://vk.ru/@-244367440-roteye-otkrytyi-simulyator-prostranstvennyh-iskazhenii" target="_blank" rel="noopener">Читать в ВК</a> •
-          <a href="https://dzen.ru/a/ayas85g_SzJlR0Al" target="_blank" rel="noopener">Читать в Дзене</a>
-        </li>
-        <li>
-          <strong>Часть 2. Практика калибровки на ТВ и схемы 3D-фронта:</strong>
-          <a href="https://vk.ru/@200010995503-praktika-roteye-kak-otkalibrovat-obzor-na-bolshom-ekrane-i-p" target="_blank" rel="noopener">Читать в ВК</a> •
-          <a href="https://dzen.ru/a/aygA-oKDAXHWhEZR" target="_blank" rel="noopener">Читать в Дзене</a>
-        </li>
-        <li>
-          <strong>Официальные площадки проекта:</strong>
-          <a href="https://vk.ru/club244367440" target="_blank" rel="noopener">Сообщество ВКонтакте</a> •
-          <a href="https://dzen.ru/id/6b26accaace7204c98251629" target="_blank" rel="noopener">Канал в Дзене</a>
-        </li>
-      </ul>
-    </div>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ROTEYE FIELD SUITE v3.8</h1>
+    <div class="sub">Открытый инженерно-графический комплекс пространственной калибровки обзора и 3D-геометрии</div>
+  </header>
 
-    <h2 style="margin: 26px 0 14px; font-size: 20px;">Архитектура комплекса (Реестр модулей v3.8)</h2>
-    <div class="grid">
-      <div class="mod-card">
-        <div class="status active">● ACTIVE (v12.3)</div>
+  <h2>Руководства и официальные площадки (@Roteye)</h2>
+  <ul class="links">
+    <li><strong>Часть 1. Обзор комплекса и 3D-кинематики:</strong> <a href="https://vk.ru" target="_blank">Читать в ВК</a> &bull; <a href="https://dzen.ru" target="_blank">Читать в Дзене</a></li>
+    <li><strong>Часть 2. Практика калибровки на ТВ и схемы 3D-фронта:</strong> <a href="https://vk.ru" target="_blank">Читать в ВК</a> &bull; <a href="https://dzen.ru" target="_blank">Читать в Дзене</a></li>
+    <li><strong>Площадки проекта:</strong> <a href="https://vk.ru" target="_blank">Сообщество ВКонтакте</a> &bull; <a href="https://dzen.ru" target="_blank">Канал в Дзене</a></li>
+  </ul>
+
+  <h2>Архитектура комплекса (Реестр модулей v3.8)</h2>
+  <div class="grid">
+    <div class="card">
+      <div>
+        <span class="badge b-act">ACTIVE (v12.3)</span>
         <h3>1_stripes.html</h3>
         <p>Тест 1: 8-полосная матрица + туннель, «Сдвиг группы», «Коготь» с сохранением кривизны, салатовый «Шарик-прицел», «Визор» и скрытый таймер.</p>
-        <a class="mod-link" href="1_stripes.html">ОТКРЫТЬ МОДУЛЬ →</a>
       </div>
-      <div class="mod-card">
-        <div class="status active">● ACTIVE (v2.1)</div>
+      <a class="btn" href="1_stripes.html">ОТКРЫТЬ МОДУЛЬ &rarr;</a>
+    </div>
+    <div class="card">
+      <div>
+        <span class="badge b-act">ACTIVE (v2.1)</span>
         <h3>4_apple_sphere.html</h3>
         <p>Проект №4 («3D-Яблоко»): сферическая проекция по азимуту и углу, 3 слоя, автосохранение стенда, фото-подложка и JSON-карта.</p>
-        <a class="mod-link" href="4_apple_sphere.html">ОТКРЫТЬ МОДУЛЬ →</a>
       </div>
+      <a class="btn" href="4_apple_sphere.html">ОТКРЫТЬ МОДУЛЬ &rarr;</a>
+    </div>
 
-      <div class="mod-card">
-        <div class="status active">● ADDON (v1.0)</div>
+    <div class="card">
+      <div>
+        <span class="badge b-add">ADDON (v1.1)</span>
         <h3>addon_langolier.html</h3>
-        <p>Аддон «Лангольер»: автономный модуль фиксации периферических выпадений и следов дальней орбиты без перегрузки поля.</p>
-        <a class="mod-link" href="addon_langolier.html">ОТКРЫТЬ АДДОН →</a>
+        <p>Аддон «Лангольер»: автономный модуль фиксации периферических выпадений и следов дальней орбиты «свет-память» без перегрузки поля (сетка Ночь/День, автозамыкание контура, JSON/PNG).</p>
       </div>
+      <a class="btn" href="addon_langolier.html">ОТКРЫТЬ АДДОН &rarr;</a>
+    </div>
 
-      <div class="mod-card">
-        <div class="status frozen">⏸ FROZEN / ADDON</div>
+    <div class="card">
+      <div>
+        <span class="badge b-frz">FROZEN / ADDON</span>
         <h3>2_fence.html / 3_bridge.html</h3>
         <p>Тест 2 (угловой шаблон) и Тест 3 (перспективные ступени и горизонт) — заморожены до следующего цикла аддонов.</p>
       </div>
+      <span class="btn">В АРХИВЕ СБОРКИ</span>
     </div>
-
-    <footer style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #262626; font-size: 12px; color: #888;">
-      Copyright © 2026 Sergey Olegovich Mostovshchikov &amp; AI Co-Architect • @Roteye (ROTEYE_ORIGIN_4408838_MIT) • Свидетельства ireg.pro: №4408838, №4409027 • MIT License
-    </footer>
   </div>
+
+  <h2>Народный словарь (как описать то, что видишь)</h2>
+  <dl class="dict">
+    <dt>«Змейка»</dt>
+    <dd>Бегущий калейдоскоп, ёлочка, зубчики пилы, стеклянный червяк. Узкая полоска из мелких переливающихся узоров. Она не ползёт как живая — внутри неё узор бежит в одну сторону, из-за чего кажется, что полоска извивается.</dd>
+    <dt>«Камбала»</dt>
+    <dd>Зайчик от сварки, снежная слепота, марево над горячим асфальтом. Большое слепящее пятно с крупным узором. Вырастает из «Змейки» без зазора и ярко засвечивает всё вокруг. Когда уплывает — «Змейка» остаётся под ней.</dd>
+
+    <dt>«Лангольеры» (Аддон)</dt>
+    <dd>Слепая дыра в картинке, рябь старого телевизора, выкушенный кусок. Участок обзора, где картинка пропадает или заполняется мелким мелькающим «снегом», как на экране без антенны.</dd>
+  </dl>
+
+  <div class="note">
+    <strong>Статус комплекса и правила безопасности:</strong> ROTEYE FIELD SUITE — открытый инженерно-графический инструмент пространственной калибровки обзора и геометрии (не медицинское изделие). При съёмке уличных ориентиров используйте только нейтральные объекты (оконные рамы, фасады жилых домов, линию горизонта); съёмка у мостов, вокзалов, подземных переходов и режимных объектов запрещена.
+  </div>
+
+  <footer>
+    Copyright &copy; 2026 Sergey Olegovich Mostovshchikov &amp; AI Co-Architect &bull; @Roteye (ROTEYE_ORIGIN_4408838_MIT) &bull; Свидетельства ireg.pro: №4408838, №4409027 &bull; MIT License
+  </footer>
+</div>
+
+<script type="application/json" id="roteye-ai-passport">
+{
+  "suite": "ROTEYE FIELD SUITE",
+  "version": "3.8",
+  "author": "@Roteye",
+  "co_architect": "AI Co-Architect",
+  "origin_id": "ROTEYE_ORIGIN_4408838_MIT",
+  "certificates": "ireg.pro #4408838, #4409027",
+  "modules": "1_stripes.html (v12.3), 4_apple_sphere.html (v2.1), addon_langolier.html (v1.1)"
+}
+</script>
 </body>
 </html>
