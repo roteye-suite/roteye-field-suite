@@ -888,25 +888,35 @@ resize();
 <div id="gazeLock" style="display:none;position:fixed;inset:0;z-index:9990;border:4px solid #EF4444;background:rgba(0,0,0,0.35);pointer-events:all;cursor:not-allowed;align-items:flex-start;justify-content:center;padding-top:16px;">
   <div style="background:#000000;border:1px solid #EF4444;color:#FFFFFF;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;padding:8px 14px;border-radius:6px;">ПАУЗА ЗАМЕРА: ВЕРНИТЕ ВЗГЛЯД В ПРИЦЕЛ</div>
 </div>
-<div id="gazeDock" style="position:fixed;right:12px;bottom:12px;z-index:9995;background:#0A0A0A;border:1px solid #262626;border-radius:8px;padding:8px;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-  <video id="gzVid" autoplay playsinline muted style="width:128px;height:96px;background:#000000;border:1px solid #22C55E;transform:scaleX(-1);display:none;"></video>
-  <div style="display:flex;gap:5px;">
-    <button id="gzCam" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">КАМЕРА: ВЫКЛ</button>
-    <button id="gzZero" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">ПРИЦЕЛ</button>
-    <button id="gzEye" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">ГЛАЗ</button>
+<div id="gazeDock" style="position:fixed;right:24px;top:90px;z-index:9995;background:#0A0A0A;border:1px solid #262626;border-radius:8px;padding:6px 8px 8px;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:6px;align-items:center;">
+  <div id="gzDrag" style="width:100%;font-size:10px;color:#9CA3AF;text-align:center;cursor:move;border-bottom:1px solid #1F1F23;padding-bottom:4px;letter-spacing:0.5px;">&#9776; СТОРОЖ ВЗГЛЯДА (ТАЩИТЬ)</div>
+  <video id="gzVid" autoplay playsinline muted style="width:140px;height:105px;background:#000000;border:1px solid #22C55E;transform:scaleX(-1);display:none;"></video>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+    <button id="gzCam" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 7px;font-size:11px;font-weight:bold;cursor:pointer;">КАМЕРА: ВЫКЛ</button>
+    <button id="gzZero" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 7px;font-size:11px;font-weight:bold;cursor:pointer;">ПРИЦЕЛ</button>
+    <button id="gzDist" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 7px;font-size:11px;font-weight:bold;cursor:pointer;">3.5 М</button>
+    <button id="gzEye" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 7px;font-size:11px;font-weight:bold;cursor:pointer;">ГЛАЗ</button>
   </div>
 </div>
 <script>
 (function() {
+  const dock = document.getElementById("gazeDock");
+  const drag = document.getElementById("gzDrag");
   const lock = document.getElementById("gazeLock");
   const vid = document.getElementById("gzVid");
   const bCam = document.getElementById("gzCam");
   const bZero = document.getElementById("gzZero");
+  const bDist = document.getElementById("gzDist");
   const bEye = document.getElementById("gzEye");
   const cv = document.createElement("canvas");
   cv.width = 80; cv.height = 60;
   const ctx = cv.getContext("2d", { willReadFrequently: true });
-  let on = false, bx = null, by = null, lostT = 0, paused = false, beepT = 0, actx = null;
+  let on = false, far = true, bx = null, by = null, lostT = 0, paused = false, beepT = 0, actx = null;
+  let moving = false, ox = 0, oy = 0;
+
+  drag.onmousedown = (e) => { moving = true; const r = dock.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; dock.style.right = "auto"; };
+  window.addEventListener("mousemove", (e) => { if (!moving) return; dock.style.left = (e.clientX - ox) + "px"; dock.style.top = (e.clientY - oy) + "px"; });
+  window.addEventListener("mouseup", () => { moving = false; });
 
   function beep() {
     try {
@@ -934,8 +944,8 @@ resize();
       if (sw > 5) {
         const cx = sx / sw, cy = sy / sw;
         if (bx === null) { bx = cx; by = cy; }
-        const off = (Math.abs(cx - bx) > 1.6 || Math.abs(cy - by) > 1.6);
-        if (off) {
+        const tol = far ? 1.1 : 2.1;
+        if (Math.abs(cx - bx) > tol || Math.abs(cy - by) > tol) {
           if (!lostT) lostT = now;
           if (now - lostT > 450) {
             if (!paused) { paused = true; lock.style.display = "flex"; vid.style.borderColor = "#EF4444"; }
@@ -959,6 +969,7 @@ resize();
     } catch (e) { bCam.textContent = "НЕТ ДОСТУПА"; }
   };
   bZero.onclick = () => { bx = null; lostT = 0; paused = false; lock.style.display = "none"; };
+  bDist.onclick = () => { far = !far; bDist.textContent = far ? "3.5 М" : "0.8 М"; bx = null; };
   bEye.onclick = () => { if (on) vid.style.display = (vid.style.display === "none") ? "block" : "none"; };
 })();
 </script>
