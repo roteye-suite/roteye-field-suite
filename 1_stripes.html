@@ -885,27 +885,81 @@ updateBallUI();
 updateStageUI();
 resize();
 </script>
-<div id="gazeLock" style="display:none;position:fixed;inset:0;z-index:9999;border:4px solid #EF4444;background:rgba(0,0,0,0.35);pointer-events:all;cursor:not-allowed;align-items:flex-end;justify-content:center;padding-bottom:18px;">
+<div id="gazeLock" style="display:none;position:fixed;inset:0;z-index:9990;border:4px solid #EF4444;background:rgba(0,0,0,0.35);pointer-events:all;cursor:not-allowed;align-items:flex-start;justify-content:center;padding-top:16px;">
   <div style="background:#000000;border:1px solid #EF4444;color:#FFFFFF;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;padding:8px 14px;border-radius:6px;">ПАУЗА ЗАМЕРА: ВЕРНИТЕ ВЗГЛЯД В ПРИЦЕЛ</div>
+</div>
+<div id="gazeDock" style="position:fixed;right:12px;bottom:12px;z-index:9995;background:#0A0A0A;border:1px solid #262626;border-radius:8px;padding:8px;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+  <video id="gzVid" autoplay playsinline muted style="width:128px;height:96px;background:#000000;border:1px solid #22C55E;transform:scaleX(-1);display:none;"></video>
+  <div style="display:flex;gap:5px;">
+    <button id="gzCam" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">КАМЕРА: ВЫКЛ</button>
+    <button id="gzZero" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">ПРИЦЕЛ</button>
+    <button id="gzEye" style="background:#18181B;color:#FFFFFF;border:1px solid #3F3F46;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:bold;cursor:pointer;">ГЛАЗ</button>
+  </div>
 </div>
 <script>
 (function() {
   const lock = document.getElementById("gazeLock");
-  function applyGaze(raw) {
-    if (!raw || !lock) return;
+  const vid = document.getElementById("gzVid");
+  const bCam = document.getElementById("gzCam");
+  const bZero = document.getElementById("gzZero");
+  const bEye = document.getElementById("gzEye");
+  const cv = document.createElement("canvas");
+  cv.width = 80; cv.height = 60;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  let on = false, bx = null, by = null, lostT = 0, paused = false, beepT = 0, actx = null;
+
+  function beep() {
     try {
-      const data = (typeof raw === "string") ? JSON.parse(raw) : raw;
-      if (Date.now() - data.ts > 4000) { lock.style.display = "none"; return; }
-      lock.style.display = (data.state === "GAZE_LOST") ? "flex" : "none";
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.setValueAtTime(520, t); o.frequency.setValueAtTime(660, t + 0.11);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.23);
     } catch (e) {}
   }
-  if ("BroadcastChannel" in window) {
-    const rx = new BroadcastChannel("roteye_gaze_bus");
-    rx.onmessage = (ev) => applyGaze(ev.data);
+
+  function step(now) {
+    if (!on) return;
+    if (vid.readyState >= 2) {
+      ctx.drawImage(vid, 0, 0, 80, 60);
+      const d = ctx.getImageData(0, 0, 80, 60).data;
+      let sx = 0, sy = 0, sw = 0;
+      for (let y = 6; y < 54; y++) {
+        for (let x = 10; x < 70; x++) {
+          const i = (y * 80 + x) * 4, r = d.at(i), g = d.at(i + 1), b = d.at(i + 2);
+          const w = (r > 60 && g > 40 && b > 25 && r > g && r > b) ? 2.0 : 0.3;
+          sx += x * w; sy += y * w; sw += w;
+        }
+      }
+      if (sw > 5) {
+        const cx = sx / sw, cy = sy / sw;
+        if (bx === null) { bx = cx; by = cy; }
+        const off = (Math.abs(cx - bx) > 1.6 || Math.abs(cy - by) > 1.6);
+        if (off) {
+          if (!lostT) lostT = now;
+          if (now - lostT > 450) {
+            if (!paused) { paused = true; lock.style.display = "flex"; vid.style.borderColor = "#EF4444"; }
+            if (now - beepT > 1100) { beep(); beepT = now; }
+          }
+        } else {
+          lostT = 0;
+          if (paused) { paused = false; lock.style.display = "none"; vid.style.borderColor = "#22C55E"; }
+        }
+      }
+    }
+    requestAnimationFrame(step);
   }
-  window.addEventListener("storage", (ev) => {
-    if (ev.key === "roteye_gaze_state") applyGaze(ev.newValue);
-  });
+
+  bCam.onclick = async () => {
+    if (on) return;
+    try {
+      vid.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+      on = true; bx = null; vid.style.display = "block"; bCam.textContent = "КАМЕРА: ВКЛ"; bCam.style.borderColor = "#10B981";
+      requestAnimationFrame(step);
+    } catch (e) { bCam.textContent = "НЕТ ДОСТУПА"; }
+  };
+  bZero.onclick = () => { bx = null; lostT = 0; paused = false; lock.style.display = "none"; };
+  bEye.onclick = () => { if (on) vid.style.display = (vid.style.display === "none") ? "block" : "none"; };
 })();
 </script>
 </body>
